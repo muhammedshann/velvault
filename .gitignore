@@ -1,0 +1,26 @@
+# --- Frontend ---
+node_modules
+dist
+.vite
+*.local
+
+# --- Secrets: NEVER commit these (they hold your private keys/passwords) ---
+# The ".env.example" templates ARE committed on purpose — only the real ".env" is hidden.
+.env
+.env.*
+!.env.example
+backend/.env
+backend/DEV-EMAILS.txt
+
+# --- Python / Django backend ---
+backend/venv
+**/__pycache__
+*.pyc
+*.pyo
+db.sqlite3
+backend/staticfiles
+backend/media
+
+# --- OS / editor junk ---
+.DS_Store
+Thumbs.db

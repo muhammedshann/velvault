@@ -1,0 +1,52 @@
+# Runs the local development database (and later, the background helper) via Docker.
+# Start it with:  docker compose up -d
+# Stop it with:   docker compose down   (your data is kept in the named volume below)
+#
+# These credentials are for LOCAL DEVELOPMENT ONLY — never used for the real live site.
+
+services:
+  db:
+    image: postgres:16
+    container_name: keepsell-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: keepsell
+      POSTGRES_USER: keepsell
+      POSTGRES_PASSWORD: keepsell_dev_pw
+    ports:
+      - "5432:5432"
+    volumes:
+      - keepsell_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keepsell -d keepsell"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Background-job helper (message queue for Celery).
+  redis:
+    image: redis:7
+    container_name: keepsell-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Virus/malware scanner. First start downloads ~1 GB of virus definitions
+  # and can take several minutes before it reports "healthy".
+  clamav:
+    image: clamav/clamav:1.4
+    container_name: keepsell-clamav
+    restart: unless-stopped
+    ports:
+      - "3310:3310"
+    volumes:
+      - keepsell_clamdb:/var/lib/clamav
+
+volumes:
+  keepsell_pgdata:
+  keepsell_clamdb:

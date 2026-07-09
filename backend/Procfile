@@ -1,0 +1,7 @@
+# How a host (Render / Railway / Heroku-style platforms) runs KeepSell's backend.
+# `release` runs once on each deploy: apply DB changes and gather static files.
+release: python manage.py migrate --noinput && python manage.py collectstatic --noinput
+# `web` is the live web server that answers requests.
+web: gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 3
+# `worker` runs the virus scanner in the background (needs ClamAV + Redis available).
+worker: celery -A config worker --loglevel=info

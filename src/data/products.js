@@ -1,0 +1,120 @@
+export const CATEGORIES = [
+  { key: "Images", label: "Images", count: "4,218 files", blurb: "Photos, gradients, textures, icons", icon: "image" },
+  { key: "Video", label: "Video", count: "1,904 files", blurb: "Stock footage, LUTs, motion packs", icon: "play" },
+  { key: "Documents", label: "Documents", count: "2,633 files", blurb: "Contracts, ebooks, worksheets", icon: "file" },
+  { key: "Audio", label: "Audio", count: "1,377 files", blurb: "Samples, loops, sound effects", icon: "music" },
+  { key: "Templates", label: "Templates", count: "2,348 files", blurb: "Websites, decks, Notion systems", icon: "layout" },
+];
+
+export const TRUST = [
+  { icon: "zap", title: "Instant delivery", body: "Files hit your inbox seconds after payment clears." },
+  { icon: "shield", title: "Secure checkout", body: "Cards, UPI and wallets over encrypted rails." },
+  { icon: "refresh", title: "Re-download forever", body: "Your library keeps every purchase, plus free updates." },
+  { icon: "check", title: "7-day guarantee", body: "Broken or misdescribed files refunded, no argument." },
+];
+
+// NOTE: `gradient` fields below hold a SINGLE SOLID color (no gradients across the project).
+// They are used as `style={{ background: ... }}` for preview swatches.
+export const TESTIMONIALS = [
+  {
+    quote: "Bought the gradient pack at 9am, shipped a client deck by noon. The license PDF alone is worth the price.",
+    name: "Amara O.",
+    role: "Brand designer",
+    initials: "AO",
+    gradient: "#7b6cf8",
+  },
+  {
+    quote: "The sample pack is stupidly well organised. BPM-labelled folders, zero filler loops, straight into the session.",
+    name: "Dev R.",
+    role: "Music producer",
+    initials: "DR",
+    gradient: "#7a4f9a",
+  },
+  {
+    quote: "I've stopped writing my own contracts entirely. The Paper Kit paid for itself on the first invoice it collected.",
+    name: "Lena K.",
+    role: "Freelance illustrator",
+    initials: "LK",
+    gradient: "#e0512f",
+  },
+];
+
+export const PRODUCTS = [
+  {
+    id: "aurora-gradients",
+    rating: "4.9",
+    sales: "1,240 sold",
+    badge: "Bestseller",
+    name: "Aurora Gradient Pack",
+    category: "Images",
+    format: ".PNG",
+    size: "240 MB",
+    count: "50 files",
+    price: 19,
+    blurb: "Fifty 4K gradient backdrops with baked-in grain. Drop one behind anything and it instantly looks finished.",
+    creator: "Studio Nocturne",
+    gradient: "#5b7cfa",
+  },
+  {
+    id: "drift-footage",
+    rating: "4.8",
+    sales: "860 sold",
+    badge: null,
+    name: "DRIFT — Coastal Drone Footage",
+    category: "Video",
+    format: ".MP4",
+    size: "1.8 GB",
+    count: "12 clips",
+    price: 29,
+    blurb: "Twelve 4K/60 drone clips of empty coastline at dawn. Graded flat, ready for your own look.",
+    creator: "Field Unit",
+    gradient: "#1899a8",
+  },
+  {
+    id: "freelance-paper-kit",
+    rating: "5.0",
+    sales: "2,100 sold",
+    badge: "Top rated",
+    name: "The Freelance Paper Kit",
+    category: "Documents",
+    format: ".PDF",
+    size: "18 MB",
+    count: "9 docs",
+    price: 15,
+    blurb: "Contract, proposal, invoice, brief — nine fill-in documents reviewed by a real lawyer. Stop improvising.",
+    creator: "Plainform",
+    gradient: "#b3a074",
+  },
+  {
+    id: "midnight-samples",
+    rating: "4.9",
+    sales: "1,580 sold",
+    badge: null,
+    name: "Midnight Lo-fi Sample Pack",
+    category: "Audio",
+    format: ".WAV",
+    size: "620 MB",
+    count: "120 loops",
+    price: 22,
+    blurb: "120 dusty loops and one-shots recorded to tape at 2am. Royalty-free, BPM-labelled, drag-and-drop.",
+    creator: "Tapeworm Audio",
+    gradient: "#4a2f7f",
+  },
+  {
+    id: "folio-template",
+    rating: "4.7",
+    sales: "640 sold",
+    badge: null,
+    name: "FOLIO — Portfolio Website Template",
+    category: "Templates",
+    format: ".ZIP",
+    size: "34 MB",
+    count: "6 pages",
+    price: 39,
+    blurb: "A six-page portfolio site in clean HTML/CSS with tasteful scroll animation. Swap in your work, deploy tonight.",
+    creator: "Bureau 91",
+    gradient: "#ff5a3c",
+  },
+];
+
+export const formatPrice = (n) => `$${n}`;

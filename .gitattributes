@@ -1,0 +1,11 @@
+# Keep line endings consistent across machines (quiets CRLF/LF warnings).
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.epub binary
+*.mp3 binary
+*.mp4 binary
