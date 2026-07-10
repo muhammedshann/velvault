@@ -29,15 +29,20 @@ def _deliver(subject, body, recipient):
         logger.exception("Failed to send email to %s", recipient)
 
 
+# Backends that "send" instantly with no network call — run these inline so
+# local dev prints codes immediately and tests can read mail.outbox.
+_INLINE_BACKENDS = ("console", "locmem", "dummy", "filebased")
+
+
 def _dispatch(subject, body, recipient):
-    """Send the email. With a real mail server (SMTP) this runs in the
-    background so a slow/blocked connection never stalls or times out the
-    request; with the console/in-memory backends (local dev + tests) it runs
-    inline so codes print immediately and tests can read the outbox."""
-    if "smtp" in settings.EMAIL_BACKEND:
-        threading.Thread(target=_deliver, args=(subject, body, recipient), daemon=True).start()
-    else:
+    """Send the email. A real backend (SMTP or the Brevo HTTPS API) runs in the
+    background so a slow/blocked network call never stalls or times out the
+    request; the console/in-memory backends (local dev + tests) run inline so
+    codes print immediately and tests can read the outbox."""
+    if any(kind in settings.EMAIL_BACKEND for kind in _INLINE_BACKENDS):
         _deliver(subject, body, recipient)
+    else:
+        threading.Thread(target=_deliver, args=(subject, body, recipient), daemon=True).start()
 
 
 def _write_dev_code(user, plain_code, purpose):

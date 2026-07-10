@@ -198,20 +198,26 @@ ACCOUNT_EMAIL_VERIFICATION = 'none'  # we run our own email-code verification fl
 GOOGLE_CLIENT_ID = env('GOOGLE_CLIENT_ID', default='')
 
 
-# Email sending.
-# If email-sending credentials are provided in .env, real emails are sent (SMTP,
-# e.g. Gmail). If not, codes are printed to the log AND written to DEV-EMAILS.txt
-# so nothing breaks while those credentials aren't set up yet.
+# Email sending. Delivery method is chosen automatically, in priority order:
+#   1. Brevo HTTPS API — set BREVO_API_KEY. Works on hosts (e.g. Render's free
+#      tier) that block the outbound ports classic SMTP needs. Recommended live.
+#   2. Gmail / SMTP — set EMAIL_HOST_USER + EMAIL_HOST_PASSWORD. Works locally
+#      and on hosts that allow SMTP.
+#   3. Console — the fallback for local dev / tests: prints the code (and writes
+#      it to DEV-EMAILS.txt) instead of sending, so nothing breaks with no keys.
 EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
+BREVO_API_KEY = env('BREVO_API_KEY', default='')
+# Give up on a stuck mail server/connection quickly instead of hanging the request.
+EMAIL_TIMEOUT = env.int('EMAIL_TIMEOUT', default=15)
 
-if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
+if BREVO_API_KEY:
+    EMAIL_BACKEND = 'config.email_backends.BrevoAPIBackend'
+elif EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
     EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
     EMAIL_HOST = env('EMAIL_HOST', default='smtp.gmail.com')
     EMAIL_PORT = env.int('EMAIL_PORT', default=587)
     EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)
-    # Give up on a stuck mail server quickly instead of hanging the web request.
-    EMAIL_TIMEOUT = env.int('EMAIL_TIMEOUT', default=15)
 else:
     EMAIL_BACKEND = env(
         'EMAIL_BACKEND',

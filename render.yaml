@@ -63,6 +63,10 @@ services:
       - key: FRONTEND_HOST
         sync: false
       # ---- Private keys you fill in (Render prompts for each) -------------
+      # Brevo HTTPS email API key — the reliable way to send email on Render
+      # (SMTP ports are blocked here). Set this to switch email on.
+      - key: BREVO_API_KEY
+        sync: false
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: EMAIL_HOST_USER

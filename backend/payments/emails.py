@@ -36,11 +36,13 @@ def send_order_confirmation(order):
     )
     subject = f"Your VELVAULT order #{order.id}"
     recipient = order.buyer.email
-    # Real mail server: send in the background so a slow connection never stalls
-    # the checkout response. Console/in-memory (dev + tests): send inline.
-    if "smtp" in settings.EMAIL_BACKEND:
+    # A real backend (SMTP or the Brevo HTTPS API) sends in the background so a
+    # slow network call never stalls the checkout response. The console/in-memory
+    # backends (dev + tests) send inline.
+    inline = ("console", "locmem", "dummy", "filebased")
+    if any(kind in settings.EMAIL_BACKEND for kind in inline):
+        _deliver(subject, body, recipient, order.id)
+    else:
         threading.Thread(
             target=_deliver, args=(subject, body, recipient, order.id), daemon=True
         ).start()
-    else:
-        _deliver(subject, body, recipient, order.id)
