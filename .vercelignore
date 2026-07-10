@@ -1,0 +1,10 @@
+# Vercel hosts ONLY the website (the Vite app at the repo root).
+# Everything below is backend/tooling and must be ignored so Vercel doesn't try
+# to treat the Django backend as a second "service".
+backend
+.claude
+docker-compose.yml
+render.yaml
+*.bat
+DEPLOY.md
+HOW-TO-RUN.md

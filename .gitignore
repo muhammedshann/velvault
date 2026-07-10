@@ -24,3 +24,6 @@ backend/media
 # --- OS / editor junk ---
 .DS_Store
 Thumbs.db
+
+.vercel
+.env*
