@@ -5,6 +5,8 @@ and we ALSO write them to a plain, human-readable file (DEV-EMAILS.txt) so the
 code is always easy to find while building — see _write_dev_code below. Real
 email delivery is switched on in Phase 6 by setting the email settings in .env.
 """
+import logging
+import threading
 from pathlib import Path
 
 from django.conf import settings
@@ -13,7 +15,29 @@ from django.utils import timezone
 
 from .models import EmailCode
 
+logger = logging.getLogger(__name__)
+
 DEV_CODES_FILE = Path(settings.BASE_DIR) / "DEV-EMAILS.txt"
+
+
+def _deliver(subject, body, recipient):
+    """Actually send one email, catching (and logging) any failure so a mail
+    problem can never crash the web request."""
+    try:
+        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [recipient], fail_silently=False)
+    except Exception:
+        logger.exception("Failed to send email to %s", recipient)
+
+
+def _dispatch(subject, body, recipient):
+    """Send the email. With a real mail server (SMTP) this runs in the
+    background so a slow/blocked connection never stalls or times out the
+    request; with the console/in-memory backends (local dev + tests) it runs
+    inline so codes print immediately and tests can read the outbox."""
+    if "smtp" in settings.EMAIL_BACKEND:
+        threading.Thread(target=_deliver, args=(subject, body, recipient), daemon=True).start()
+    else:
+        _deliver(subject, body, recipient)
 
 
 def _write_dev_code(user, plain_code, purpose):
@@ -45,5 +69,5 @@ def send_code_email(user, plain_code, purpose):
             f"It expires in {EmailCode.LIFETIME_MINUTES} minutes. "
             f"If you didn't ask for this, you can ignore this email."
         )
-    send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [user.email])
+    _dispatch(subject, body, user.email)
     _write_dev_code(user, plain_code, purpose)

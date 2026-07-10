@@ -38,7 +38,8 @@ services:
     # Free tier has no separate "pre-deploy" step, so the database setup
     # (migrate) runs here in the build alongside gathering static files.
     buildCommand: pip install -r requirements.txt && python manage.py migrate --noinput && python manage.py collectstatic --noinput
-    startCommand: gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 3
+    # 2 workers (fits the free tier's 512 MB memory) + a 60s request timeout.
+    startCommand: gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 2 --timeout 60
     healthCheckPath: /api/health/
     envVars:
       - key: PYTHON_VERSION

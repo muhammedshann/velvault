@@ -210,6 +210,8 @@ if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
     EMAIL_HOST = env('EMAIL_HOST', default='smtp.gmail.com')
     EMAIL_PORT = env.int('EMAIL_PORT', default=587)
     EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)
+    # Give up on a stuck mail server quickly instead of hanging the web request.
+    EMAIL_TIMEOUT = env.int('EMAIL_TIMEOUT', default=15)
 else:
     EMAIL_BACKEND = env(
         'EMAIL_BACKEND',

@@ -1,10 +1,19 @@
 """Transactional emails for purchases."""
 import logging
+import threading
 
 from django.conf import settings
 from django.core.mail import send_mail
 
 logger = logging.getLogger(__name__)
+
+
+def _deliver(subject, body, recipient, order_id):
+    try:
+        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [recipient], fail_silently=False)
+        logger.info("Order confirmation email sent for order %s to %s", order_id, recipient)
+    except Exception:
+        logger.exception("Order confirmation email FAILED for order %s", order_id)
 
 
 def send_order_confirmation(order):
@@ -25,14 +34,13 @@ def send_order_confirmation(order):
         f"them anytime.\n\n"
         f"— VELVAULT"
     )
-    try:
-        send_mail(
-            f"Your VELVAULT order #{order.id}",
-            body,
-            settings.DEFAULT_FROM_EMAIL,
-            [order.buyer.email],
-            fail_silently=False,
-        )
-        logger.info("Order confirmation email sent for order %s to %s", order.id, order.buyer.email)
-    except Exception:
-        logger.exception("Order confirmation email FAILED for order %s", order.id)
+    subject = f"Your VELVAULT order #{order.id}"
+    recipient = order.buyer.email
+    # Real mail server: send in the background so a slow connection never stalls
+    # the checkout response. Console/in-memory (dev + tests): send inline.
+    if "smtp" in settings.EMAIL_BACKEND:
+        threading.Thread(
+            target=_deliver, args=(subject, body, recipient, order.id), daemon=True
+        ).start()
+    else:
+        _deliver(subject, body, recipient, order.id)
