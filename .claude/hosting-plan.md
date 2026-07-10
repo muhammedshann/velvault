@@ -148,10 +148,31 @@ Three ways to handle it, cheapest/simplest first:
 
 ---
 
-## 8. What I need from you to actually start
+## 8. Decisions made (2026-07-09) & what's now done
 
-Just answer these and I'll take it from there:
-1. Do you already have a **GitHub** account? (If not, I'll walk you through the free signup.)
-2. Frontend on **Render** (all-in-one, simplest) or **Vercel**? (I recommend all-in-one Render to start.)
-3. Scanner: **Option A** (launch now, add later) or set up **Option B** now?
-4. Live catalogue: **I copy your 10 products up**, or **you re-add them** in the admin panel?
+**Your choices:** GitHub ✅ (you have it) · **Backend → Render, Frontend → Vercel** ·
+Scanner → **add later** · Catalogue → **I copy your 10 products up**.
+
+**Prep I've completed (all committed, nothing pushed yet):**
+- ✅ Turned the project into a git repository, first commit on `main` — **164 files, verified
+  no secrets / no `venv` / no `node_modules` included**.
+- ✅ Rewrote `render.yaml` to your setup: **backend + database only**; Redis/worker left as a
+  commented "add later" block; background tasks run in-process so **no Redis needed to launch**.
+- ✅ Added `vercel.json` (Vite build + deep-link routing) for the website.
+- ✅ Hardened ignore rules + line-endings; confirmed the website still **builds clean**.
+
+## 9. Your next clicks (I guide each one)
+
+1. **Push to GitHub.** Make a new **empty** repo on GitHub (no README). Tell me its address
+   (e.g. `https://github.com/you/velvault.git`) and I'll run the 2 commands to upload it — or
+   paste them yourself; I'll hand them over.
+2. **Render → New → Blueprint → pick the repo.** It reads `render.yaml` and creates the
+   backend + database. Render will prompt for the private keys — I'll give you each value
+   (a fresh `SECRET_KEY` is generated automatically; you paste Google ID, Gmail address + app
+   password, Razorpay **test** keys). Leave `FRONTEND_HOST` blank for now.
+3. **Vercel → New Project → same repo.** Add one setting `VITE_API_URL` = your Render backend
+   address (I'll give it to you). Deploy → you get a `something.vercel.app` address.
+4. **Link them:** back on Render, set `FRONTEND_HOST` to your Vercel address → it redeploys.
+5. **I verify** the live site (health, storefront, a test signup + purchase) and then **copy
+   your 10 products up** into the live database.
+6. **(Optional, later)** custom domain, and Razorpay **live** keys when you want real money.
