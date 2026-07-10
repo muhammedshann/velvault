@@ -35,8 +35,9 @@ services:
     runtime: python
     plan: free # upgrade to "starter" before launch to avoid the ~30s cold start
     rootDir: backend
-    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
-    preDeployCommand: python manage.py migrate --noinput
+    # Free tier has no separate "pre-deploy" step, so the database setup
+    # (migrate) runs here in the build alongside gathering static files.
+    buildCommand: pip install -r requirements.txt && python manage.py migrate --noinput && python manage.py collectstatic --noinput
     startCommand: gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 3
     healthCheckPath: /api/health/
     envVars:
