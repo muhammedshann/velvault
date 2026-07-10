@@ -37,7 +37,7 @@ services:
     rootDir: backend
     # Free tier has no separate "pre-deploy" step, so the database setup
     # (migrate) runs here in the build alongside gathering static files.
-    buildCommand: pip install -r requirements.txt && python manage.py migrate --noinput && python manage.py collectstatic --noinput
+    buildCommand: pip install -r requirements.txt && python manage.py migrate --noinput && python manage.py ensure_admin && python manage.py collectstatic --noinput
     # 2 workers (fits the free tier's 512 MB memory) + a 60s request timeout.
     startCommand: gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 2 --timeout 60
     healthCheckPath: /api/health/
@@ -68,6 +68,13 @@ services:
       # plain Gmail SMTP does not, because Render blocks outbound SMTP ports).
       - key: EMAIL_ENABLED
         value: "False"
+      # Your live admin login. Set both, then deploy — the build creates/updates
+      # this superuser automatically (see accounts/ensure_admin). Log in with
+      # these at the website's admin panel. Change the password anytime here.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
       # ---- Private keys you fill in (Render prompts for each) -------------
       # Brevo HTTPS email API key — the reliable way to send email on Render.
       # Only used once EMAIL_ENABLED is "True".
