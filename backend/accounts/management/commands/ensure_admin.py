@@ -42,4 +42,19 @@ class Command(BaseCommand):
         user.set_password(password)
         user.save()
 
+        # Every product belongs to a seller. On a fresh database the founder-
+        # seller migration runs before any admin exists, so it makes none — which
+        # means creating a product would fail. Ensure this admin has a seller
+        # profile so the store works out of the box.
+        from catalog.models import Seller
+
+        seller, seller_created = Seller.objects.get_or_create(
+            user=user,
+            defaults={"display_name": name or "VELVAULT", "kyc_status": Seller.KYC_VERIFIED},
+        )
+
         self.stdout.write(self.style.SUCCESS(f"ensure_admin: {action}: {email}"))
+        self.stdout.write(
+            f"ensure_admin: seller profile {'created' if seller_created else 'already present'} "
+            f"({seller.display_name})"
+        )
