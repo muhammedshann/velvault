@@ -211,22 +211,18 @@ BREVO_API_KEY = env('BREVO_API_KEY', default='')
 # Give up on a stuck mail server/connection quickly instead of hanging the request.
 EMAIL_TIMEOUT = env.int('EMAIL_TIMEOUT', default=15)
 
-# Master switch. Email is OFF by default so the site runs anywhere — including
-# free hosts that block outbound SMTP — with zero email setup. While it's off,
-# verification/reset codes are PRINTED TO THE SERVER LOG (read them in the host's
-# "Logs" tab) instead of being emailed. To turn real email on later, set
-# EMAIL_ENABLED=True and configure BREVO_API_KEY (recommended) or Gmail SMTP.
-EMAIL_ENABLED = env.bool('EMAIL_ENABLED', default=False)
-
-if EMAIL_ENABLED and BREVO_API_KEY:
+# Email delivery method, chosen automatically in priority order:
+#   1. Brevo HTTPS API (set BREVO_API_KEY) — works even where SMTP is blocked.
+#   2. Gmail / SMTP (set EMAIL_HOST_USER + EMAIL_HOST_PASSWORD).
+#   3. Console — local dev / tests: prints the code instead of sending.
+if BREVO_API_KEY:
     EMAIL_BACKEND = 'config.email_backends.BrevoAPIBackend'
-elif EMAIL_ENABLED and EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
+elif EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
     EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
     EMAIL_HOST = env('EMAIL_HOST', default='smtp.gmail.com')
     EMAIL_PORT = env.int('EMAIL_PORT', default=587)
     EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)
 else:
-    # Email off: codes are printed to the log (see accounts/emails.py).
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 DEFAULT_FROM_EMAIL = env(

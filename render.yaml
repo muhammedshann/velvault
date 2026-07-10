@@ -54,10 +54,6 @@ services:
         fromDatabase:
           name: velvault-db
           property: connectionString
-      # No Redis/worker yet, so run any background task in-process instead of
-      # needing a separate worker. (Set to "False" when you add the scanner.)
-      - key: CELERY_TASK_ALWAYS_EAGER
-        value: "True"
       # The website's address on Vercel. Paste it here AFTER Vercel is live,
       # e.g. velvault.vercel.app — the backend then trusts it for CORS + CSRF.
       - key: FRONTEND_HOST
@@ -66,8 +62,6 @@ services:
       # "Logs" tab instead of being emailed. To send real email later, set this
       # to "True" AND add BREVO_API_KEY below (Brevo's HTTPS API works on Render;
       # plain Gmail SMTP does not, because Render blocks outbound SMTP ports).
-      - key: EMAIL_ENABLED
-        value: "False"
       # Your live admin login. Set both, then deploy — the build creates/updates
       # this superuser automatically (see accounts/ensure_admin). Log in with
       # these at the website's admin panel. Change the password anytime here.

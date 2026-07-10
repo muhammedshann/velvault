@@ -76,17 +76,3 @@ def send_code_email(user, plain_code, purpose):
         )
     _dispatch(subject, body, user.email)
     _write_dev_code(user, plain_code, purpose)
-    _log_code(user, plain_code, purpose)
-
-
-def _log_code(user, plain_code, purpose):
-    """When email is off (console backend), print the code in a clear, easy-to-
-    spot line so it can be read from the host's server logs."""
-    if "console" not in settings.EMAIL_BACKEND:
-        return
-    label = "VERIFY" if purpose == EmailCode.PURPOSE_VERIFY else "PASSWORD RESET"
-    print(
-        f"\n>>> VELVAULT {label} CODE for {user.email}: {plain_code} "
-        f"(expires in {EmailCode.LIFETIME_MINUTES} min) <<<\n",
-        flush=True,
-    )
