@@ -83,7 +83,7 @@ export default function Products() {
 
           {/* Perks: one swipeable line on phones, wrapping row from sm up */}
           <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mt-5 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-            {["Instant delivery", "Commercial licenses", "7-day refunds", "Free updates"].map(
+            {["Instant delivery", "Guest checkout", "Email receipts", "Digital files"].map(
               (perk) => (
                 <span
                   key={perk}

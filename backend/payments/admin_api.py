@@ -2,8 +2,8 @@
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db.models import Count, Sum
-from django.db.models.functions import TruncDate
+from django.db.models import Count, Q, Sum
+from django.db.models.functions import Coalesce, Lower, TruncDate
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.permissions import IsAdminUser
@@ -14,16 +14,23 @@ from .models import Order, OrderItem
 from .serializers import AdminOrderDetailSerializer, AdminOrderSerializer
 
 
+def _revenue_totals(paid):
+    totals = paid.aggregate(
+        inr=Sum("total_amount", filter=Q(currency="INR")),
+        usd=Sum("total_amount", filter=Q(currency="USD")),
+    )
+    return {"revenue": f"{totals['inr'] or 0:.2f}", "revenue_usd": f"{totals['usd'] or 0:.2f}"}
+
+
 def _order_stats():
     qs = Order.objects.all()
     paid = qs.filter(status=Order.STATUS_PAID)
-    revenue = paid.aggregate(s=Sum("total_amount"))["s"] or Decimal("0")
     return {
         "total": qs.count(),
         "paid": paid.count(),
         "pending": qs.filter(status=Order.STATUS_PENDING).count(),
         "failed": qs.filter(status=Order.STATUS_FAILED).count(),
-        "revenue": str(revenue),
+        **_revenue_totals(paid),
     }
 
 
@@ -60,7 +67,7 @@ def _revenue_series(days=14):
         Order.objects.filter(status=Order.STATUS_PAID, created_at__date__gte=start)
         .annotate(d=TruncDate("created_at"))
         .values("d")
-        .annotate(rev=Sum("total_amount"), n=Count("id"))
+        .annotate(rev=Sum("total_amount", filter=Q(currency="INR")), n=Count("id"))
     )
     by_day = {r["d"]: r for r in rows}
     series = []
@@ -70,7 +77,7 @@ def _revenue_series(days=14):
         series.append(
             {
                 "label": day.strftime("%b %d"),
-                "revenue": float(r["rev"]) if r else 0,
+                "revenue": float(r["rev"] or 0) if r else 0,
                 "orders": r["n"] if r else 0,
             }
         )
@@ -87,10 +94,11 @@ class AdminDashboardView(APIView):
         from support.models import SupportThread
 
         paid = Order.objects.filter(status=Order.STATUS_PAID)
-        revenue = paid.aggregate(s=Sum("total_amount"))["s"] or Decimal("0")
+        averages = paid.aggregate(inr_total=Sum("total_amount", filter=Q(currency="INR")),
+                                  inr_orders=Count("id", filter=Q(currency="INR")))
         orders_paid = paid.count()
-        customers = paid.values("buyer").distinct().count()
-        avg_order = (revenue / orders_paid) if orders_paid else Decimal("0")
+        customers = paid.order_by().annotate(customer=Lower(Coalesce("buyer__email", "guest_email"))).values("customer").distinct().count()
+        avg_order = averages["inr_total"] / averages["inr_orders"] if averages["inr_orders"] else Decimal("0")
 
         # Support conversations awaiting a reply (last message is from the user).
         support_open = sum(
@@ -105,7 +113,7 @@ class AdminDashboardView(APIView):
         }
 
         top_products = list(
-            OrderItem.objects.filter(order__status=Order.STATUS_PAID)
+            OrderItem.objects.filter(order__status=Order.STATUS_PAID, order__currency="INR")
             .values("title")
             .annotate(revenue=Sum("unit_price"), sales=Count("id"))
             .order_by("-revenue")[:5]
@@ -119,7 +127,7 @@ class AdminDashboardView(APIView):
 
         return Response(
             {
-                "revenue": str(revenue),
+                **_revenue_totals(paid),
                 "orders_paid": orders_paid,
                 "customers": customers,
                 "avg_order_value": str(round(avg_order, 2)),

@@ -326,7 +326,9 @@ export const reviewsApi = {
 // Checkout + the buyer's library (login required, except config).
 export const checkoutApi = {
   config: () => apiFetch("/api/payments/config/"),
-  createOrder: (items) => apiFetch("/api/checkout/", { method: "POST", body: { items }, auth: true }),
+  createOrder: (items, provider, expectedTotal, email) => apiFetch("/api/checkout/", {
+    method: "POST", body: { items, provider, expected_total: expectedTotal, email }, auth: true,
+  }),
   confirmOrder: (orderId, payload = {}) =>
     apiFetch(`/api/checkout/${orderId}/confirm/`, { method: "POST", body: payload, auth: true }),
   library: () => apiFetch("/api/library/", { auth: true }),

@@ -5,7 +5,7 @@ const SEGMENT = [
   ".pdf",
   ".wav",
   ".zip",
-  "pay once — keep forever",
+  "one-time purchases",
   ".svg",
   ".cube",
   ".notion",

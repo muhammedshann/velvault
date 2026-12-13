@@ -52,6 +52,7 @@ export default function AdminProductForm() {
     title: "",
     description: "",
     price: "0",
+    usd_price: "",
     currency: "INR",
     product_type: "pdf",
     status: "draft",
@@ -72,6 +73,7 @@ export default function AdminProductForm() {
           title: p.title,
           description: p.description,
           price: String(p.price),
+          usd_price: p.usd_price ?? "",
           currency: "INR",
           product_type: p.product_type,
           status: p.status,
@@ -91,12 +93,13 @@ export default function AdminProductForm() {
     setError("");
     setSaving(true);
     try {
+      const payload = { ...form, usd_price: form.usd_price === "" ? null : form.usd_price };
       if (editing) {
-        await adminApi.updateProduct(id, form);
+        await adminApi.updateProduct(id, payload);
         toast("Product saved");
         navigate("/admin/products");
       } else {
-        const p = await adminApi.createProduct(form);
+        const p = await adminApi.createProduct(payload);
         toast("Product created — now add covers and files");
         navigate(`/admin/products/${p.id}`);
       }
@@ -148,13 +151,21 @@ export default function AdminProductForm() {
             min="0"
             value={form.price}
             onChange={update("price")}
+            required
           />
-          <div className="flex items-end pb-1">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-ink/40">
-              All prices are in Indian Rupees (₹).
-            </p>
-          </div>
+          <AdminField
+            label="Price ($ USD, optional)"
+            type="number"
+            step="0.01"
+            min="0"
+            value={form.usd_price}
+            onChange={update("usd_price")}
+          />
         </div>
+        <p className="text-sm text-ink/60">
+          USD is shown to international visitors. Leave it blank to show a converted estimate.
+          Checkout currently uses the INR price.
+        </p>
         <div className="grid gap-5 sm:grid-cols-2">
           <AdminSelect label="Type" value={form.product_type} onChange={update("product_type")} options={TYPES} />
           <AdminSelect label="Status" value={form.status} onChange={update("status")} options={STATUSES} />

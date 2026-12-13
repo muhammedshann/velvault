@@ -8,11 +8,13 @@ import ProductCard from "../components/ProductCard.jsx";
 import ReviewsSection from "../components/ReviewsSection.jsx";
 import StarRating from "../components/StarRating.jsx";
 import { publicApi } from "../lib/api.js";
-import { formatMoney, formatSize, toDisplayProduct } from "../lib/products.js";
+import { useStorefrontCurrency } from "../context/StorefrontCurrencyContext.jsx";
+import { formatStorefrontPrice, formatSize, toDisplayProduct } from "../lib/products.js";
 
 export default function ProductDetail() {
   const { slug } = useParams();
   const { add, has, open } = useCart();
+  const displayCurrency = useStorefrontCurrency();
   const { hasPurchased } = useAuth();
   const toast = useToast();
   const [product, setProduct] = useState(null); // null = loading
@@ -204,16 +206,20 @@ export default function ProductDetail() {
 
             <div className="mt-5 flex items-baseline gap-3">
               <span className="display-tight text-4xl sm:text-5xl">
-                {formatMoney(product.price, product.currency)}
+                {formatStorefrontPrice(product, displayCurrency)}
               </span>
               <span className="font-mono text-[10px] uppercase tracking-widest text-ink/45">
-                {product.size} · lifetime access
+                {product.size} · digital download
               </span>
             </div>
 
             {product.blurb && (
               <p className="mt-6 text-base leading-relaxed text-ink/65">{product.blurb}</p>
             )}
+
+            <Link to="/about#licenses" className="mt-3 self-start text-sm text-cobalt underline">
+              File licenses and usage terms
+            </Link>
 
             {owned ? (
               <>
@@ -224,22 +230,26 @@ export default function ProductDetail() {
                   ✓ You own this — download in your library
                 </Link>
                 <p className="mt-3 font-mono text-[10px] uppercase tracking-widest text-ink/40">
-                  Already purchased · re-download anytime, no extra charge
+                  Already purchased · available in your library
                 </p>
               </>
             ) : (
               <>
+                <Link to="/checkout" state={{ directProduct: product }}
+                  className="btn-gradient mt-8 rounded-full py-4 text-center font-mono text-xs font-bold uppercase tracking-widest text-white">
+                  {product.price === 0 ? "Get free download" : "Buy now"}
+                </Link>
                 <button
                   type="button"
                   onClick={handleAdd}
-                  className={`mt-8 w-full rounded-full py-4 font-mono text-xs font-bold uppercase tracking-widest transition-all duration-300 sm:w-auto sm:px-10 ${
-                    inCart ? "bg-mint text-ink shadow-soft" : "btn-gradient text-white"
+                  className={`mt-2 w-full rounded-full py-4 font-mono text-xs font-bold uppercase tracking-widest transition-all duration-300 sm:w-auto sm:px-10 ${
+                    inCart ? "bg-mint text-ink shadow-soft" : "bg-white text-cobalt"
                   }`}
                 >
                   {inCart ? "✓ In cart — view cart" : "Add to cart"}
                 </button>
                 <p className="mt-3 font-mono text-[10px] uppercase tracking-widest text-ink/40">
-                  Instant download after payment · re-download anytime
+                  {product.price === 0 ? "Free digital download" : "Instant download after payment"}
                 </p>
               </>
             )}

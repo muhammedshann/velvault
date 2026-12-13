@@ -1,17 +1,17 @@
-"""Payment-provider abstraction.
-
-Everything in the app talks to `get_provider()` — NO other code knows which
-gateway is in use. Adding Razorpay later = one new adapter here, nothing else
-changes (see plan.md section 3).
-"""
+"""Payment-provider selection and gateway results."""
 from django.conf import settings
 
 
 class PaymentResult:
-    def __init__(self, success, payment_id="", raw=None):
+    def __init__(self, success, payment_id="", raw=None, pending=False):
         self.success = success
         self.payment_id = payment_id
         self.raw = raw or {}
+        self.pending = pending
+
+
+class PaymentGatewayError(Exception):
+    """The gateway could not give us a reliable answer."""
 
 
 class BasePaymentProvider:
@@ -26,34 +26,24 @@ class BasePaymentProvider:
         raise NotImplementedError
 
 
-class MockPaymentProvider:
-    """A built-in test gateway: no external account needed.
-
-    Lets the whole order → payment → ownership flow work locally. `verify_and_capture`
-    succeeds unless the frontend explicitly asks to simulate a failure.
-    """
-
-    name = "mock"
-
-    def create_order(self, order):
-        return {
-            "provider": self.name,
-            "provider_order_id": f"mock_order_{order.id}",
-            "key_id": "",
-            "amount": str(order.total_amount),
-            "currency": order.currency,
-        }
-
-    def verify_and_capture(self, order, payload):
-        if payload.get("simulate") == "fail":
-            return PaymentResult(False, raw=payload)
-        return PaymentResult(True, payment_id=f"mock_pay_{order.id}", raw=payload)
+def razorpay_enabled():
+    return bool(settings.RAZORPAY_KEY_ID and settings.RAZORPAY_KEY_SECRET)
 
 
-def get_provider():
-    """Pick the live provider: Razorpay if its keys are set, otherwise the test one."""
-    if getattr(settings, "RAZORPAY_KEY_ID", "") and getattr(settings, "RAZORPAY_KEY_SECRET", ""):
+def paypal_enabled():
+    return bool(
+        settings.PAYPAL_MODE in {"sandbox", "live"}
+        and settings.PAYPAL_CLIENT_ID and settings.PAYPAL_CLIENT_SECRET
+    )
+
+
+def get_provider(name=None):
+    """Resolve the selected or stored gateway, with the old default for existing clients."""
+    if name in (None, "razorpay") and razorpay_enabled():
         from .razorpay_provider import RazorpayProvider
 
         return RazorpayProvider()
-    return MockPaymentProvider()
+    if name == "paypal" and paypal_enabled():
+        from .paypal_provider import PayPalProvider
+
+        return PayPalProvider()

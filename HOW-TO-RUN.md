@@ -25,6 +25,21 @@ If the backend isn't running, the website shows **"Couldn't reach the server"** 
 - Close the **Backend**, **Worker** and **Website** windows.
 - Double-click **`stop-dev.bat`** to stop the Docker services (your data is kept safe).
 
+## Run manually on macOS or Linux
+
+1. Start PostgreSQL 16. With Docker, run `docker compose up -d --wait db` from the project root. With a local PostgreSQL installation, create a database and a login role that owns it.
+2. Create `backend/.env` using `backend/.env.example`. Set `DATABASE_URL` to your PostgreSQL connection string and `SECRET_KEY` to a generated secret. The template database URL matches the Docker database. Set `SCAN_FILES_ON_UPLOAD=False` when running without ClamAV. Uploaded files will stay pending in that setup.
+3. From `backend`, run `python3.12 -m venv venv`, `venv/bin/python -m pip install -r requirements.txt`, and `venv/bin/python manage.py migrate`. Run `venv/bin/python manage.py runserver 127.0.0.1:8000` to start Django.
+4. In another terminal at the project root, run `npm ci` and `npm run dev`. The frontend uses `http://127.0.0.1:8000` by default. To change it, set `VITE_API_URL` in `.env.local` and restart Vite.
+5. Open `http://localhost:5173` and confirm `http://127.0.0.1:8000/api/health/` reports a connected database. To run the backend tests, run `venv/bin/python manage.py test` from `backend` with a local database role that has permission to create a temporary test database.
+
+## Test the payment choices
+
+- For a paid test product, set a positive INR price and a positive USD price. Checkout displays both totals and requires the selected gateway's credentials. A paid item without a USD price prevents PayPal checkout for that cart. Free products are added to the library when the customer selects **Collect free downloads**.
+- For Razorpay, enter `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` from your test-mode account in `backend/.env`.
+- For PayPal, set `PAYPAL_MODE=sandbox` and enter `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET` from the same sandbox REST app in `backend/.env`. Restart Django after editing these settings. Test PayPal with a sandbox buyer account.
+- To test completion webhooks, register the public HTTPS backend URL `/api/webhooks/paypal/` for `PAYMENT.CAPTURE.COMPLETED` and set `PAYPAL_WEBHOOK_ID` to the ID PayPal provides. The ordinary browser capture flow works on localhost using sandbox credentials.
+
 ## Where do I find my verification code?
 
 While building, codes are **not** emailed yet — they're saved on your computer. Two easy ways to see them:

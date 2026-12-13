@@ -7,10 +7,10 @@ export const CATEGORIES = [
 ];
 
 export const TRUST = [
-  { icon: "zap", title: "Instant delivery", body: "Files hit your inbox seconds after payment clears." },
+  { icon: "zap", title: "Instant delivery", body: "Download from the order confirmation screen." },
   { icon: "shield", title: "Secure checkout", body: "Cards, UPI and wallets over encrypted rails." },
-  { icon: "refresh", title: "Re-download forever", body: "Your library keeps every purchase, plus free updates." },
-  { icon: "check", title: "7-day guarantee", body: "Broken or misdescribed files refunded, no argument." },
+  { icon: "refresh", title: "Purchase library", body: "Verify your checkout email to access your library." },
+  { icon: "check", title: "File support", body: "Report missing, broken or misdescribed files to support." },
 ];
 
 // NOTE: `gradient` fields below hold a SINGLE SOLID color (no gradients across the project).

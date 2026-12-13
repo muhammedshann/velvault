@@ -5,6 +5,7 @@ so we can read the verification/reset codes the same way a real user would read
 their inbox. Run with:  python manage.py test accounts
 """
 import re
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core import mail
@@ -12,6 +13,8 @@ from django.test import override_settings
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
+
+from .models import EmailCode
 
 User = get_user_model()
 
@@ -44,21 +47,53 @@ class AccountsFlowTests(APITestCase):
         self.assertEqual(resp.status_code, status.HTTP_201_CREATED, resp.data)
         user = User.objects.get(email=self.email)
         self.assertFalse(user.is_verified)
-        code = code_from_last_email()
+        old_code = code_from_last_email()
 
-        # 2) Login is refused before verification
+        # 2) Only the correct password triggers a fresh verification code.
         resp = self.client.post(
-            reverse("login"), {"email": self.email, "password": self.password}, format="json"
+            reverse("login"), {"email": self.email, "password": "wrong-password"}, format="json"
+        )
+        self.assertEqual(resp.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(len(mail.outbox), 1)
+        new_digit = (int(old_code[0]) + 1) % 10
+        with patch("accounts.models.secrets.randbelow", return_value=new_digit):
+            resp = self.client.post(
+                reverse("login"), {"email": self.email, "password": self.password}, format="json"
+            )
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(resp.data["code"], "verification_required")
+        self.assertEqual(resp.data["email"], self.email)
+        self.assertNotIn("access", resp.data)
+        self.assertNotIn("refresh", resp.data)
+        login_challenge = resp.data["login_challenge"]
+        self.assertEqual(len(mail.outbox), 2)
+        code = code_from_last_email()
+        resp = self.client.post(
+            reverse("verify-email"), {"email": self.email, "code": old_code}, format="json"
         )
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
 
         # 3) Verify the email with the code
         resp = self.client.post(
-            reverse("verify-email"), {"email": self.email, "code": code}, format="json"
+            reverse("verify-email"),
+            {"email": self.email, "code": code, "login_challenge": login_challenge},
+            format="json",
         )
         self.assertEqual(resp.status_code, status.HTTP_200_OK, resp.data)
         user.refresh_from_db()
         self.assertTrue(user.is_verified)
+        self.assertIn("access", resp.data)
+        self.assertIn("refresh", resp.data)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {resp.data['access']}")
+        self.assertEqual(self.client.get(reverse("me")).data["email"], self.email)
+        self.client.credentials()
+
+        replay = self.client.post(
+            reverse("verify-email"),
+            {"email": self.email, "code": code, "login_challenge": login_challenge},
+            format="json",
+        )
+        self.assertNotIn("access", replay.data)
 
         # 4) Now login works and returns a pass (tokens) + user info
         resp = self.client.post(
@@ -123,8 +158,40 @@ class AccountsFlowTests(APITestCase):
         )
         self.assertEqual(resp.status_code, status.HTTP_200_OK, resp.data)
 
-    def test_unverified_login_blocked_and_duplicate_email_rejected(self):
+    def test_unverified_duplicate_signup_reissues_code_and_keeps_original_password(self):
         self.register()
-        # Duplicate registration should fail (email already used)
+        user = User.objects.get(email=self.email)
+        original = user.email_codes.get()
+        old_code = code_from_last_email()
+        new_digit = (int(old_code[0]) + 1) % 10
+        with patch("accounts.models.secrets.randbelow", return_value=new_digit):
+            resp = self.client.post(
+                reverse("register"),
+                {"email": self.email.upper(), "password": "Diff3rent!Password"},
+                format="json",
+            )
+        self.assertEqual(resp.status_code, status.HTTP_200_OK, resp.data)
+        self.assertEqual(resp.data["email"], self.email)
+        self.assertEqual(User.objects.filter(email__iexact=self.email).count(), 1)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(self.password))
+        self.assertFalse(user.is_verified)
+        original.refresh_from_db()
+        self.assertIsNotNone(original.used_at)
+        self.assertEqual(user.email_codes.filter(purpose=EmailCode.PURPOSE_VERIFY, used_at__isnull=True).count(), 1)
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertEqual(mail.outbox[-1].to, [self.email])
+        for code, expected in ((old_code, 400), (code_from_last_email(), 200)):
+            resp = self.client.post(
+                reverse("verify-email"), {"email": self.email, "code": code}, format="json"
+            )
+            self.assertEqual(resp.status_code, expected, resp.data)
+            self.assertNotIn("access", resp.data)
+
+    def test_verified_duplicate_signup_rejected_without_sending_code(self):
+        self.register()
+        User.objects.filter(email=self.email).update(is_verified=True)
         resp = self.register()
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("already exists", resp.data["email"][0])
+        self.assertEqual(len(mail.outbox), 1)

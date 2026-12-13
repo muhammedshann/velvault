@@ -123,10 +123,11 @@ export default function AdminDashboard() {
         <>
           {/* Headline stats */}
           <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            <Card label="Total revenue" value={formatMoney(d.revenue, "INR")} />
+            <Card label="Revenue (INR)" value={formatMoney(d.revenue, "INR")} />
+            <Card label="Revenue (USD)" value={formatMoney(d.revenue_usd, "USD")} />
             <Card label="Paid orders" value={d.orders_paid} />
             <Card label="Customers" value={d.customers} />
-            <Card label="Avg. order" value={formatMoney(d.avg_order_value, "INR")} />
+            <Card label="Avg. INR order" value={formatMoney(d.avg_order_value, "INR")} />
             <Card label="Published products" value={d.products_published} />
             <Card label="Pending scans" value={d.pending_scans} danger={d.pending_scans > 0} />
             <Card label="Support waiting" value={d.support_open} danger={d.support_open > 0} />
@@ -173,7 +174,7 @@ export default function AdminDashboard() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 rounded-full bg-paper/70 p-1">
                 {[
-                  ["revenue", "Revenue"],
+                  ["revenue", "INR revenue"],
                   ["orders", "Orders"],
                 ].map(([key, label]) => (
                   <button
@@ -210,7 +211,7 @@ export default function AdminDashboard() {
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
             <div className="rounded-2xl bg-white p-6 shadow-desk">
               <h2 className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/55">
-                Top products by revenue
+                Top products by INR revenue
               </h2>
               <div className="mt-5">
                 <BarList

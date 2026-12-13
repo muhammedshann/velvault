@@ -12,7 +12,6 @@ export default function Login() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(location.state?.notice || "");
-  const [needsVerify, setNeedsVerify] = useState(false);
   const [pending, setPending] = useState(false);
 
   const update = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -20,14 +19,22 @@ export default function Login() {
   const onSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    setNeedsVerify(false);
     setPending(true);
     try {
       await login(form.email, form.password);
-      navigate(location.state?.redirectTo || "/account");
+      navigate(location.state?.redirectTo || "/products");
     } catch (err) {
+      if (err.data?.code === "verification_required") {
+        navigate(`/verify?email=${encodeURIComponent(err.data.email)}`, {
+          state: {
+            notice: err.message,
+            redirectTo: location.state?.redirectTo,
+            loginChallenge: err.data.login_challenge,
+          },
+        });
+        return;
+      }
       setError(err.message);
-      if (/verify/i.test(err.message)) setNeedsVerify(true);
     } finally {
       setPending(false);
     }
@@ -49,16 +56,6 @@ export default function Login() {
     >
       <form onSubmit={onSubmit} className="space-y-4">
         <Notice error={error} success={success} />
-        {needsVerify && (
-          <p className="text-[13px] text-ink/60">
-            <Link
-              to={`/verify?email=${encodeURIComponent(form.email)}`}
-              className="font-bold text-cobalt hover:underline"
-            >
-              Verify your email →
-            </Link>
-          </p>
-        )}
         <Field
           id="email"
           label="Email"
@@ -90,7 +87,7 @@ export default function Login() {
         <SubmitButton pending={pending}>Log in →</SubmitButton>
       </form>
 
-      <GoogleSignInButton />
+      <GoogleSignInButton redirectTo={location.state?.redirectTo} />
     </AuthLayout>
   );
 }

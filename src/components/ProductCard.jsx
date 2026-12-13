@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
-import { formatMoney } from "../lib/products.js";
+import { useStorefrontCurrency } from "../context/StorefrontCurrencyContext.jsx";
+import { formatStorefrontPrice } from "../lib/products.js";
 import StarRating from "./StarRating.jsx";
 
 /**
@@ -12,6 +13,7 @@ import StarRating from "./StarRating.jsx";
 export default function ProductCard({ product }) {
   const { add, has, open } = useCart();
   const { hasPurchased } = useAuth();
+  const displayCurrency = useStorefrontCurrency();
   const toast = useToast();
   const owned = hasPurchased(product.id);
   const inCart = has(product.id);
@@ -90,7 +92,7 @@ export default function ProductCard({ product }) {
         {/* Price + button on ONE row (keeps the card short on phones too) */}
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-ink/6 pt-2 sm:pt-2.5">
           <span className="font-display text-base font-bold sm:text-lg">
-            {formatMoney(product.price, product.currency)}
+            {formatStorefrontPrice(product, displayCurrency)}
           </span>
           {owned ? (
             <Link

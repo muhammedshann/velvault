@@ -24,8 +24,11 @@ class AdminPaymentSerializer(serializers.ModelSerializer):
 class AdminOrderSerializer(serializers.ModelSerializer):
     """A row in the admin orders table."""
 
-    buyer_email = serializers.CharField(source="buyer.email", read_only=True)
-    buyer_name = serializers.CharField(source="buyer.full_name", read_only=True)
+    buyer_email = serializers.SerializerMethodField()
+
+    def get_buyer_email(self, obj):
+        return obj.guest_email or obj.buyer.email
+    buyer_name = serializers.CharField(source="buyer.full_name", read_only=True, default="Guest")
     item_count = serializers.SerializerMethodField()
 
     class Meta:

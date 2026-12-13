@@ -85,6 +85,30 @@ class AdminApiTests(APITestCase):
         self.assertEqual(resp.data["products"], 1)
         self.assertEqual(resp.data["published"], 1)
 
+    def test_admin_can_set_update_and_clear_usd_price(self):
+        self.client.force_authenticate(self.staff)
+        response = self.client.post(
+            "/api/admin/products/",
+            {"title": "Dual-price Pack", "price": "399.00", "usd_price": "5.99"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data["usd_price"], "5.99")
+        url = f"/api/admin/products/{response.data['id']}/"
+
+        response = self.client.patch(url, {"usd_price": "6.49"}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["price"], "399.00")
+        self.assertEqual(self.client.get(url).data["usd_price"], "6.49")
+
+        for invalid_price in ("0.00", "-1.00"):
+            response = self.client.patch(url, {"usd_price": invalid_price}, format="json")
+            self.assertEqual(response.status_code, 400, response.data)
+
+        response = self.client.patch(url, {"usd_price": None}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertIsNone(self.client.get(url).data["usd_price"])
+
     def test_file_upload_and_delete(self):
         self.client.force_authenticate(self.staff)
         product = Product.objects.create(title="Has files", seller=self.seller, product_type="image")

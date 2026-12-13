@@ -22,7 +22,7 @@ class SellerAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ["title", "price", "currency", "product_type", "status", "file_count", "created_at"]
+    list_display = ["title", "price", "currency", "usd_price", "product_type", "status", "file_count", "created_at"]
     list_filter = ["status", "product_type", "currency"]
     search_fields = ["title", "description", "slug"]
     prepopulated_fields = {"slug": ("title",)}

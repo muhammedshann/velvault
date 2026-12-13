@@ -23,9 +23,9 @@ export default function Signup() {
     setPending(true);
     try {
       const { confirm, ...payload } = form;
-      await authApi.register(payload);
-      navigate(`/verify?email=${encodeURIComponent(form.email)}`, {
-        state: { notice: "Account created. Enter the code we sent to verify your email." },
+      const { email, detail } = await authApi.register(payload);
+      navigate(`/verify?email=${encodeURIComponent(email)}`, {
+        state: { notice: detail },
       });
     } catch (err) {
       setError(err.message);
@@ -38,7 +38,7 @@ export default function Signup() {
     <AuthLayout
       eyebrow="Join VELVAULT"
       title="Create account."
-      subtitle="Pay once, download instantly, keep forever. Your purchases live in your library."
+      subtitle="Verify your checkout email to see your purchases in your library."
       footer={
         <>
           Already have an account?{" "}

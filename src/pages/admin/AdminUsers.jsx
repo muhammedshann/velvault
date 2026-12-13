@@ -151,7 +151,10 @@ export default function AdminUsers() {
                     )}
                   </td>
                   <td className="px-5 py-3">{u.orders_count}</td>
-                  <td className="px-5 py-3 font-bold">{formatMoney(u.total_spent, "INR")}</td>
+                  <td className="px-5 py-3 font-bold">
+                    {formatMoney(u.total_spent, "INR")}
+                    {Number(u.total_spent_usd) > 0 && <span className="block">{formatMoney(u.total_spent_usd, "USD")}</span>}
+                  </td>
                   <td className="px-5 py-3 text-ink/55">{fmtDate(u.date_joined)}</td>
                   <td className="px-5 py-3 text-right">
                     <button
@@ -212,7 +215,8 @@ export default function AdminUsers() {
                 <p className="font-mono text-[12px] text-ink/50">{detail.email}</p>
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   <Stat label="Paid orders" value={detail.orders_count} />
-                  <Stat label="Total spent" value={formatMoney(detail.total_spent, "INR")} />
+                  <Stat label="Spent (INR)" value={formatMoney(detail.total_spent, "INR")} />
+                  <Stat label="Spent (USD)" value={formatMoney(detail.total_spent_usd, "USD")} />
                   <Stat label="Owns" value={`${detail.owned_products} product${detail.owned_products === 1 ? "" : "s"}`} />
                   <Stat label="Role" value={roleOf(detail)} />
                 </div>

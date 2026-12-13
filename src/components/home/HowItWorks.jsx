@@ -19,7 +19,7 @@ const STEPS = [
   {
     n: "03",
     title: "Download",
-    body: "The link appears instantly and lands in your inbox too. Re-download anytime from your library, with free updates.",
+    body: "Download on the confirmation page or use the links in your receipt within seven days. Verify the checkout email on an account for library access.",
   },
 ];
 
@@ -147,7 +147,7 @@ export default function HowItWorks() {
 
             <div className="mt-8">
               <span className="hiw-badge inline-block rounded-xl bg-coral px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-white shadow-desk">
-                ✓ Yours forever — no subscriptions
+                ✓ One-time purchase
               </span>
             </div>
           </div>

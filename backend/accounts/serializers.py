@@ -1,9 +1,16 @@
 """Translates account data between the API (JSON) and our models, with validation."""
 from django.contrib.auth import get_user_model, password_validation
+from django.core import signing
+from django.db import transaction
 from rest_framework import serializers
+from rest_framework.exceptions import APIException
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
+from .emails import send_code_email
+from .models import EmailCode
+
 User = get_user_model()
+VERIFICATION_LOGIN_SALT = "accounts.verify-login"
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -42,6 +49,7 @@ class AdminUserSerializer(serializers.ModelSerializer):
 
     orders_count = serializers.SerializerMethodField()
     total_spent = serializers.SerializerMethodField()
+    total_spent_usd = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -56,6 +64,7 @@ class AdminUserSerializer(serializers.ModelSerializer):
             "date_joined",
             "orders_count",
             "total_spent",
+            "total_spent_usd",
         ]
         read_only_fields = fields
 
@@ -63,7 +72,10 @@ class AdminUserSerializer(serializers.ModelSerializer):
         return getattr(obj, "paid_orders", 0) or 0
 
     def get_total_spent(self, obj):
-        return str(getattr(obj, "spent", None) or 0)
+        return f"{getattr(obj, 'spent', None) or 0:.2f}"
+
+    def get_total_spent_usd(self, obj):
+        return f"{getattr(obj, 'spent_usd', None) or 0:.2f}"
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -74,6 +86,11 @@ class RegisterSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ["email", "full_name", "password"]
+        # The registration view handles existing accounts by verification status.
+        extra_kwargs = {"email": {"validators": []}}
+
+    def validate_email(self, value):
+        return value.lower()
 
     def validate_password(self, value):
         password_validation.validate_password(value)
@@ -97,6 +114,7 @@ class EmailSerializer(serializers.Serializer):
 class VerifyEmailSerializer(serializers.Serializer):
     email = serializers.EmailField()
     code = serializers.CharField(max_length=12)
+    login_challenge = serializers.CharField(required=False, max_length=512)
 
 
 class PasswordResetConfirmSerializer(serializers.Serializer):
@@ -109,14 +127,36 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         return value
 
 
+class EmailVerificationRequired(APIException):
+    status_code = 400
+
+
 class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
-    """Logs in by email + password, but refuses until the email is verified."""
+    """Resume verification after a correct password, before issuing tokens."""
+
+    @classmethod
+    def get_token(cls, user):
+        if user.is_verified:
+            return super().get_token(user)
+
+        # Simple JWT calls this only after authenticating the credentials.
+        with transaction.atomic():
+            user.refresh_from_db(fields=["is_verified"], from_queryset=User.objects.select_for_update())
+            if user.is_verified:
+                return super().get_token(user)
+            _, plain_code = EmailCode.issue(user, EmailCode.PURPOSE_VERIFY)
+            login_challenge = signing.dumps(
+                [user.pk, user.get_session_auth_hash()], salt=VERIFICATION_LOGIN_SALT
+            )
+        send_code_email(user, plain_code, EmailCode.PURPOSE_VERIFY)
+        raise EmailVerificationRequired({
+            "code": "verification_required",
+            "detail": "Your email is awaiting verification. Enter the new code we sent.",
+            "email": user.email,
+            "login_challenge": login_challenge,
+        })
 
     def validate(self, attrs):
-        data = super().validate(attrs)  # checks email + password, sets self.user
-        if not self.user.is_verified:
-            raise serializers.ValidationError(
-                "Please verify your email address before logging in."
-            )
+        data = super().validate(attrs)
         data["user"] = UserSerializer(self.user).data
         return data

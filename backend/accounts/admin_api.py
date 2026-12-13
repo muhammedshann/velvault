@@ -26,7 +26,8 @@ def _user_stats():
 def _annotated_users():
     return User.objects.annotate(
         paid_orders=Count("orders", filter=Q(orders__status=PAID), distinct=True),
-        spent=Sum("orders__total_amount", filter=Q(orders__status=PAID)),
+        spent=Sum("orders__total_amount", filter=Q(orders__status=PAID, orders__currency="INR")),
+        spent_usd=Sum("orders__total_amount", filter=Q(orders__status=PAID, orders__currency="USD")),
     ).order_by("-date_joined")
 
 

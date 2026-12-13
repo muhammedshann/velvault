@@ -53,6 +53,42 @@ export function formatMoney(price, currency = "INR") {
   return `${symbol}${Number.isInteger(n) ? n : n.toFixed(2)}`;
 }
 
+const configuredRate = Number(import.meta.env.VITE_DISPLAY_INR_PER_USD);
+const inrPerUsd = Number.isFinite(configuredRate) && configuredRate > 0 ? configuredRate : 94;
+
+function storefrontPrice({ price, currency = "INR", usdPrice }, displayCurrency) {
+  if (displayCurrency === "USD" && usdPrice != null) {
+    return { amount: Number(usdPrice), currency: "USD", estimated: false };
+  }
+  if (currency === displayCurrency || !["INR", "USD"].includes(currency)) {
+    return { amount: Number(price), currency, estimated: false };
+  }
+  const amount = Number(price);
+  return {
+    amount: displayCurrency === "USD" ? amount / inrPerUsd : amount * inrPerUsd,
+    currency: displayCurrency,
+    estimated: amount > 0,
+  };
+}
+
+function formatDisplayedPrice({ amount, currency, estimated }) {
+  if (estimated && amount < 0.01) return `<${formatMoney(0.01, currency)}`;
+  return `${estimated ? "≈" : ""}${formatMoney(amount, currency)}`;
+}
+
+export function formatStorefrontPrice(product, displayCurrency) {
+  return formatDisplayedPrice(storefrontPrice(product, displayCurrency));
+}
+
+export function formatStorefrontTotal(items, displayCurrency) {
+  const prices = items.map((item) => storefrontPrice(item, displayCurrency));
+  const currency = prices[0]?.currency || displayCurrency;
+  if (prices.some((price) => price.currency !== currency)) return "Mixed currencies";
+  const amount = prices.reduce((total, price) => total + price.amount, 0);
+  const estimated = prices.some((price) => price.estimated);
+  return formatDisplayedPrice({ amount, currency, estimated });
+}
+
 function extensionOf(filename) {
   if (!filename || !filename.includes(".")) return null;
   return `.${filename.split(".").pop().toUpperCase()}`;
@@ -82,6 +118,7 @@ export function toDisplayProduct(p) {
     size: formatSize(totalSize),
     count: `${files.length} file${files.length === 1 ? "" : "s"}`,
     price: Number(p.price),
+    usdPrice: p.usd_price == null ? null : Number(p.usd_price),
     currency: p.currency || "INR",
     creator: p.seller_name || "VELVAULT",
     color,

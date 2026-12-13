@@ -25,7 +25,7 @@ function loadGoogleScript() {
   });
 }
 
-export default function GoogleSignInButton() {
+export default function GoogleSignInButton({ redirectTo = "/products" }) {
   const { loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const btnRef = useRef(null);
@@ -57,7 +57,7 @@ export default function GoogleSignInButton() {
             setError("");
             try {
               await loginWithGoogle(response.credential);
-              navigate("/account");
+            navigate(redirectTo);
             } catch (e) {
               setError(e.message || "Google sign-in failed. Please try again.");
             }
@@ -77,7 +77,7 @@ export default function GoogleSignInButton() {
     return () => {
       cancelled = true;
     };
-  }, [clientId, loginWithGoogle, navigate]);
+  }, [clientId, loginWithGoogle, navigate, redirectTo]);
 
   return (
     <div className="mt-6">

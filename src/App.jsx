@@ -8,6 +8,7 @@ import { AuthProvider } from "./context/AuthContext.jsx";
 import { ConfirmProvider } from "./context/ConfirmContext.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import { ToastProvider } from "./context/ToastContext.jsx";
+import { StorefrontCurrencyProvider } from "./context/StorefrontCurrencyContext.jsx";
 import ScrollTopButton from "./components/ScrollTopButton.jsx";
 import Navbar from "./components/Navbar.jsx";
 import CartDrawer from "./components/CartDrawer.jsx";
@@ -80,15 +81,17 @@ function ScrollReset() {
  *  even on short pages (no empty gap showing the body background below it). */
 function PublicLayout() {
   return (
-    <div className="flex min-h-svh flex-col">
-      <Navbar />
-      <CartDrawer />
-      <main className="flex-1">
-        <Outlet />
-      </main>
-      <Footer />
-      <ScrollTopButton />
-    </div>
+    <StorefrontCurrencyProvider>
+      <div className="flex min-h-svh flex-col">
+        <Navbar />
+        <CartDrawer />
+        <main className="flex-1">
+          <Outlet />
+        </main>
+        <Footer />
+        <ScrollTopButton />
+      </div>
+    </StorefrontCurrencyProvider>
   );
 }
 

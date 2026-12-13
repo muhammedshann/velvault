@@ -18,10 +18,39 @@ from rest_framework.views import APIView
 
 from catalog.models import ProductFile
 
-from .models import DownloadLog, Entitlement
+from .models import DownloadLog, Entitlement, Order
 
 DOWNLOAD_SALT = "keepsell.download"
 TOKEN_MAX_AGE = 180  # seconds a download link stays valid
+
+
+ORDER_DOWNLOAD_SALT = "velvault.order-file"
+ORDER_LINK_SECONDS = 7 * 24 * 60 * 60
+
+
+def order_downloads(order):
+    if order.status != Order.STATUS_PAID:
+        return []
+    files = ProductFile.objects.filter(product__order_items__order=order, scan_status=ProductFile.SCAN_CLEAN)
+    links = []
+    for file in files:
+        token = signing.dumps([order.pk, file.pk], salt=ORDER_DOWNLOAD_SALT)
+        links.append({"name": file.filename, "url": f"/api/orders/{order.pk}/files/{file.pk}/?token={token}"})
+    return links
+
+
+def order_file(request, order_id, file_id):
+    try:
+        scope = signing.loads(request.GET.get("token", ""), salt=ORDER_DOWNLOAD_SALT, max_age=ORDER_LINK_SECONDS)
+    except signing.BadSignature:
+        return HttpResponse("Download link invalid or expired. Verify your email and open your library.", status=403)
+    if scope != [order_id, file_id]:
+        return HttpResponse(status=403)
+    order = get_object_or_404(Order, pk=order_id, status=Order.STATUS_PAID)
+    file = get_object_or_404(ProductFile, pk=file_id, product__order_items__order=order, scan_status=ProductFile.SCAN_CLEAN)
+    if order.buyer_id and not _owns(order.buyer_id, file):
+        return HttpResponse(status=403)
+    return _stream(request, file, order.buyer_id, order)
 
 
 def _client_ip(request):
@@ -74,10 +103,14 @@ def download_file(request, file_id):
     if not _owns(user_id, product_file):
         return HttpResponse("You don't have access to this file.", status=403)
 
-    # Daily rate limit per user + file.
+    return _stream(request, product_file, user_id)
+
+
+def _stream(request, product_file, user_id, order=None):
+    identity = {"user_id": user_id} if user_id else {"order": order}
     since = timezone.now() - timedelta(days=1)
     recent = DownloadLog.objects.filter(
-        user_id=user_id, product_file=product_file, created_at__gte=since
+        **identity, product_file=product_file, created_at__gte=since
     ).count()
     if recent >= settings.DOWNLOAD_DAILY_LIMIT:
         return HttpResponse(
@@ -85,13 +118,13 @@ def download_file(request, file_id):
         )
 
     DownloadLog.objects.create(
-        user_id=user_id, product_file=product_file, ip_address=_client_ip(request)
+        user_id=user_id, order=order, product_file=product_file, ip_address=_client_ip(request)
     )
 
     response = FileResponse(
         product_file.blob.open("rb"),
         as_attachment=True,
-        filename=product_file.filename or f"file-{file_id}",
+        filename=product_file.filename or f"file-{product_file.pk}",
     )
     if product_file.mimetype:
         response["Content-Type"] = product_file.mimetype

@@ -36,6 +36,10 @@ ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
 # On Render (and similar hosts) the public hostname is provided at runtime —
 # add it automatically so we never have to hardcode/paste the deploy URL.
 RENDER_EXTERNAL_HOSTNAME = env('RENDER_EXTERNAL_HOSTNAME', default='')
+PUBLIC_API_URL = env(
+    'PUBLIC_API_URL',
+    default=f'https://{RENDER_EXTERNAL_HOSTNAME}' if RENDER_EXTERNAL_HOSTNAME else 'http://127.0.0.1:8000',
+).rstrip('/')
 if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
@@ -102,7 +106,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
-    'default': env.db('DATABASE_URL', default=f'sqlite:///{BASE_DIR / "db.sqlite3"}'),
+    'default': env.db('DATABASE_URL'),
 }
 
 
@@ -269,11 +273,14 @@ SCAN_FILES_ON_UPLOAD = env.bool('SCAN_FILES_ON_UPLOAD', default=True)
 DOWNLOAD_DAILY_LIMIT = env.int('DOWNLOAD_DAILY_LIMIT', default=20)
 
 
-# Payments (Razorpay). Leave the keys blank to use the built-in TEST checkout;
-# add test-mode keys to switch on real Razorpay card/UPI payments.
+# Payments. Use test credentials for local checkout with either gateway.
 RAZORPAY_KEY_ID = env('RAZORPAY_KEY_ID', default='')
 RAZORPAY_KEY_SECRET = env('RAZORPAY_KEY_SECRET', default='')
 RAZORPAY_WEBHOOK_SECRET = env('RAZORPAY_WEBHOOK_SECRET', default='')
+PAYPAL_MODE = env('PAYPAL_MODE', default='sandbox')
+PAYPAL_CLIENT_ID = env('PAYPAL_CLIENT_ID', default='')
+PAYPAL_CLIENT_SECRET = env('PAYPAL_CLIENT_SECRET', default='')
+PAYPAL_WEBHOOK_ID = env('PAYPAL_WEBHOOK_ID', default='')
 
 
 # ---------------------------------------------------------------------------

@@ -43,6 +43,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "slug",
             "description",
             "price",
+            "usd_price",
             "currency",
             "product_type",
             "status",
@@ -56,6 +57,13 @@ class ProductSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "slug", "file_count", "has_cover", "covers", "files", "created_at", "updated_at"]
 
     def validate(self, attrs):
+        price = attrs.get("price", getattr(self.instance, "price", 0))
+        usd_price = attrs.get("usd_price", getattr(self.instance, "usd_price", None))
+        if usd_price is not None and not (price == usd_price == 0 or price > 0 and usd_price > 0):
+            raise serializers.ValidationError({
+                "usd_price": "Set both prices to zero for free products. Use a positive USD price for paid products.",
+            })
+
         # A product can only be PUBLISHED once it has a cover image and a file.
         status = attrs.get("status", getattr(self.instance, "status", Product.STATUS_DRAFT))
         if status == Product.STATUS_PUBLISHED:
@@ -110,6 +118,7 @@ class PublicProductSerializer(serializers.ModelSerializer):
             "title",
             "description",
             "price",
+            "usd_price",
             "currency",
             "product_type",
             "seller_name",

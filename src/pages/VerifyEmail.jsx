@@ -1,15 +1,18 @@
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { authApi } from "../lib/api.js";
+import { useAuth } from "../context/AuthContext.jsx";
 import AuthLayout from "../components/auth/AuthLayout.jsx";
 import { Field, Notice, SubmitButton } from "../components/auth/Field.jsx";
 
 export default function VerifyEmail() {
   const navigate = useNavigate();
+  const { verifyEmail } = useAuth();
+  const { state } = useLocation();
   const [params] = useSearchParams();
   const [form, setForm] = useState({ email: params.get("email") || "", code: "" });
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [success, setSuccess] = useState(state?.notice || "");
   const [pending, setPending] = useState(false);
 
   const update = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -19,9 +22,17 @@ export default function VerifyEmail() {
     setError("");
     setPending(true);
     try {
-      await authApi.verifyEmail({ email: form.email.trim(), code: form.code.trim() });
+      const result = await verifyEmail({
+        email: form.email.trim(),
+        code: form.code.trim(),
+        login_challenge: state?.loginChallenge,
+      });
+      if (result.access && result.refresh) {
+        navigate(state?.redirectTo || "/account", { replace: true });
+        return;
+      }
       navigate("/login", {
-        state: { notice: "Email verified. You can now log in." },
+        state: { notice: "Email verified. You can now log in.", redirectTo: state?.redirectTo },
       });
     } catch (err) {
       setError(err.message);

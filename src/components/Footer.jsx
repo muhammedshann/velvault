@@ -35,7 +35,7 @@ export default function Footer() {
               vel<span className="text-glint">vault</span>
             </p>
             <p className="mt-1 max-w-xs text-[12px] leading-snug text-paper/55 sm:mt-1.5 sm:text-[13px]">
-              The market for everything downloadable. Pay once, download instantly, keep forever.
+              Wallpapers, ebooks and other digital downloads.
             </p>
           </div>
 
@@ -74,7 +74,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/about#terms" className="transition-colors hover:text-coral">
-                  Terms of use
+                  Terms and conditions
                 </Link>
               </li>
               <li>
@@ -101,7 +101,7 @@ export default function Footer() {
               support@velvault.com
             </a>
             <p className="mt-1 text-[12px] text-paper/55 sm:text-[13px]">
-              Replies within 24 hours, every day.
+              Include your order number for help with a purchase.
             </p>
           </div>
         </div>

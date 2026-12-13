@@ -1,22 +1,16 @@
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext.jsx";
-import { useAuth } from "../context/AuthContext.jsx";
-import { formatMoney } from "../lib/products.js";
+import { useStorefrontCurrency } from "../context/StorefrontCurrencyContext.jsx";
+import { formatStorefrontPrice, formatStorefrontTotal } from "../lib/products.js";
 
 export default function CartDrawer() {
-  const { items, remove, isOpen, close, total } = useCart();
-  const { isAuthenticated } = useAuth();
+  const { items, remove, isOpen, close } = useCart();
+  const displayCurrency = useStorefrontCurrency();
   const navigate = useNavigate();
 
   const handleCheckout = () => {
     close();
-    if (isAuthenticated) {
-      navigate("/checkout");
-    } else {
-      navigate("/login", {
-        state: { notice: "Please log in to complete your purchase.", redirectTo: "/checkout" },
-      });
-    }
+    navigate("/checkout");
   };
 
   return (
@@ -71,7 +65,9 @@ export default function CartDrawer() {
                       {p.format} · {p.size}
                     </p>
                   </div>
-                  <span className="font-mono text-sm font-bold">{formatMoney(p.price, p.currency)}</span>
+                  <span className="font-mono text-sm font-bold">
+                    {formatStorefrontPrice(p, displayCurrency)}
+                  </span>
                   <button
                     type="button"
                     onClick={() => remove(p.id)}
@@ -89,7 +85,9 @@ export default function CartDrawer() {
         <div className="border-t border-ink/10 px-5 py-4">
           <div className="mb-3 flex items-center justify-between font-mono text-xs uppercase tracking-widest">
             <span className="text-ink/60">Total</span>
-            <span className="text-base font-bold">{formatMoney(total, items[0]?.currency)}</span>
+            <span className="text-base font-bold">
+              {formatStorefrontTotal(items, displayCurrency)}
+            </span>
           </div>
           <button
             type="button"

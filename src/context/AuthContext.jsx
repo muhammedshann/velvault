@@ -102,19 +102,25 @@ export function AuthProvider({ children }) {
     return undefined;
   }, [user]);
 
-  const login = useCallback(async (email, password) => {
-    const data = await authApi.login({ email, password });
+  const startSession = useCallback((data) => {
     tokenStore.set({ access: data.access, refresh: data.refresh });
     setUser(data.user);
     return data.user;
   }, []);
 
+  const login = useCallback(async (email, password) => {
+    return startSession(await authApi.login({ email, password }));
+  }, [startSession]);
+
+  const verifyEmail = useCallback(async (payload) => {
+    const data = await authApi.verifyEmail(payload);
+    if (data.access && data.refresh) startSession(data);
+    return data;
+  }, [startSession]);
+
   const loginWithGoogle = useCallback(async (credential) => {
-    const data = await authApi.google(credential);
-    tokenStore.set({ access: data.access, refresh: data.refresh });
-    setUser(data.user);
-    return data.user;
-  }, []);
+    return startSession(await authApi.google(credential));
+  }, [startSession]);
 
   const logout = useCallback(async () => {
     try {
@@ -133,6 +139,7 @@ export function AuthProvider({ children }) {
       offline,
       isAuthenticated: !!user,
       login,
+      verifyEmail,
       loginWithGoogle,
       logout,
       refreshUser: loadUser,
@@ -140,7 +147,7 @@ export function AuthProvider({ children }) {
       hasPurchased: (id) => ownedIds.includes(id),
       refreshOwnership,
     }),
-    [user, loading, offline, login, loginWithGoogle, logout, loadUser, ownedIds, refreshOwnership]
+    [user, loading, offline, login, verifyEmail, loginWithGoogle, logout, loadUser, ownedIds, refreshOwnership]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

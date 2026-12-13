@@ -7,33 +7,33 @@ import { supportApi } from "../lib/api.js";
 const FAQS = [
   {
     q: "How do I download my files?",
-    a: "Open “My purchases” in your account — every file you've bought is there to download any time.",
+    a: "Download on the confirmation page or use the links in your receipt within seven days. Verify the checkout email on an account for library access.",
     link: "/account",
     linkLabel: "Go to my purchases",
   },
   {
     q: "What payment methods can I use?",
-    a: "Cards and UPI through Razorpay's secure checkout, charged in ₹ (Indian Rupees).",
+    a: "Checkout shows the available providers and their totals. Razorpay uses INR and PayPal uses USD. Free orders skip payment.",
   },
   {
     q: "Are the files safe to download?",
-    a: "Yes — every file is automatically virus-scanned before it can ever be sold on the store.",
+    a: "Downloads are available only for files marked clean by the store’s scan checks.",
   },
   {
     q: "Can I get a refund?",
-    a: "If a file is broken or not as described, yes — within 7 days of buying. Here's the full policy.",
+    a: "Report a broken, missing or materially different file within seven days for repair or a full refund of the affected purchase. Your statutory rights also apply.",
     link: "/about#refunds",
     linkLabel: "Read the refund policy",
   },
   {
     q: "Can I use these commercially?",
-    a: "Yes — purchases come with a standard commercial license for personal and client work.",
+    a: "Check the product’s license and source credits. Commercial use depends on the individual file and its rights holder.",
     link: "/about#licenses",
     linkLabel: "Read the license terms",
   },
   {
     q: "My download link stopped working",
-    a: "Download links expire after a couple of minutes for your security. Just open your library and click Download again.",
+    a: "Receipt links last seven days. For a new library link, sign in with the verified checkout email. Guests can also email support with the order number.",
     link: "/account",
     linkLabel: "Open my library",
   },
@@ -117,8 +117,7 @@ export default function Support() {
           How can we help?
         </h1>
         <p className="mt-4 max-w-xl text-base leading-relaxed text-ink/65">
-          Browse the common questions, or start a chat — our assistant answers instantly and our
-          team replies within 24 hours, every day.
+          Browse the common questions, email us as a guest, or sign in to message the support team.
         </p>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1.05fr]">
@@ -172,14 +171,6 @@ export default function Support() {
                       support@velvault.com
                     </a>
                   </dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-ink/50">Response time</dt>
-                  <dd className="font-bold">Within 24 hours</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-ink/50">Hours</dt>
-                  <dd className="font-bold">Every day</dd>
                 </div>
               </dl>
             </div>

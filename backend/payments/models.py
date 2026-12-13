@@ -1,8 +1,8 @@
 """Orders, payments and entitlements.
 
 An `Entitlement` is the record that a user OWNS a product — it's what the secure
-download endpoint (Phase 5) checks. Everything is provider-agnostic: `provider`
-holds "mock" / "razorpay" and no other code branches on the gateway brand.
+download endpoint checks. Orders store their chosen gateway independently of
+the library entitlement, and free orders grant the same access.
 """
 from django.conf import settings
 from django.db import models
@@ -22,9 +22,10 @@ class Order(models.Model):
         (STATUS_REFUNDED, "Refunded"),
     ]
 
-    buyer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="orders")
+    buyer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name="orders")
+    guest_email = models.EmailField(blank=True, db_index=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_PENDING)
-    provider = models.CharField(max_length=30, blank=True)  # "mock" / "razorpay"
+    provider = models.CharField(max_length=30, blank=True)
     provider_reference = models.CharField(max_length=255, blank=True)  # gateway's order id
     total_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     currency = models.CharField(max_length=3, default="USD")
@@ -102,7 +103,8 @@ class Entitlement(models.Model):
 class DownloadLog(models.Model):
     """One row per download request — supports rate-limiting and abuse review."""
 
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="download_logs")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, related_name="download_logs")
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, null=True, blank=True)
     product_file = models.ForeignKey(
         "catalog.ProductFile", on_delete=models.CASCADE, related_name="download_logs"
     )

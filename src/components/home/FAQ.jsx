@@ -5,19 +5,19 @@ import { useGSAP } from "@gsap/react";
 const ITEMS = [
   {
     q: "What do I get after paying?",
-    a: "Your files are ready the second payment clears — they land in “My purchases” in your account, with a receipt in your inbox. Re-download them anytime, forever.",
+    a: "Download on the confirmation page or use the links in your receipt within seven days. Verify the checkout email on an account for library access.",
   },
   {
     q: "Can I use the files commercially?",
-    a: "Yes. Purchases come with a standard commercial license for personal and client work. The full terms are on the About page — in plain words, use the files in your projects, just don't resell them as-is.",
+    a: "Check the product’s license and source credits. Commercial use depends on the individual file and its rights holder.",
   },
   {
     q: "What if a file is broken or not as described?",
-    a: "Tell us within 7 days and you get your money back. Corrupt archives, missing files or misleading previews are always refunded, no argument.",
+    a: "Report a broken, missing or materially different file within seven days for repair or a full refund of the affected purchase. Your statutory rights also apply.",
   },
   {
     q: "How do I pay, and is it safe?",
-    a: "Cards and UPI through Razorpay's encrypted checkout, charged in ₹. We never see your card details — and every file on the store is virus-scanned before it can be sold.",
+    a: "Checkout shows the available providers and their totals. Razorpay uses INR and PayPal uses USD. Free orders skip payment.",
   },
 ];
 

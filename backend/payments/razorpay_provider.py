@@ -48,6 +48,8 @@ class RazorpayProvider:
             "razorpay_payment_id": payload.get("razorpay_payment_id", ""),
             "razorpay_signature": payload.get("razorpay_signature", ""),
         }
+        if not order.provider_reference or params["razorpay_order_id"] != order.provider_reference:
+            return PaymentResult(False)
         try:
             self.client.utility.verify_payment_signature(params)
         except Exception:

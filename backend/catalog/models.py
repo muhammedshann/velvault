@@ -9,6 +9,7 @@ import mimetypes
 import os
 
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.text import slugify
 
@@ -90,6 +91,10 @@ class Product(models.Model):
         help_text="Public preview image shown on the storefront (not the downloadable file).",
     )
     price = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    usd_price = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(0)], verbose_name="USD price",
+    )
     currency = models.CharField(max_length=3, default="INR")
     product_type = models.CharField(max_length=20, choices=TYPE_CHOICES, default="pdf")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_DRAFT)
@@ -98,6 +103,17 @@ class Product(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(usd_price__isnull=True)
+                    | models.Q(price=0, usd_price=0)
+                    | models.Q(price__gt=0, usd_price__gt=0)
+                ),
+                name="catalog_product_usd_price_matches_free_status",
+                violation_error_message="Set both prices to zero for free products. Use a positive USD price for paid products.",
+            ),
+        ]
 
     def __str__(self):
         return self.title

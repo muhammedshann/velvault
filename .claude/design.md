@@ -364,9 +364,7 @@ fixed inset-x-0 top-0 z-50
 border-b border-ink/5 bg-white/70 shadow-[0_1px_24px_rgba(13,14,28,0.05)] backdrop-blur-xl
 h-14 (nav content height)
 ```
-Contents, left to right: mono bold logo wordmark (brand name in lowercase + `.tld`, with the last segment in `text-cobalt`) → primary nav links (mono, uppercase, wide tracking, active = `text-cobalt underline underline-offset-4`, inactive = `text-ink/55 hover:text-ink`) → search input (grows on focus) → a **scroll-progress percentage readout** (`000%` → updates live via GSAP ScrollTrigger) → cart button (`.btn-gradient` pill with a coral item-count badge).
-
-Below the nav row, a full-width **2px scroll-progress bar** (`h-[2px] bg-ink/5` track, inner **solid `bg-cobalt`** fill driven by the same ScrollTrigger `onUpdate`). This "download meter" motif (scroll = a file downloading) is a signature brand detail — keep it on every page, don't strip it out for e.g. auth pages.
+The nav row contains the VELVAULT wordmark, primary links, search, the theme toggle, and shopping cart and account controls. A static border marks the bottom edge of the header.
 
 Every page's root wrapper needs `pt-14` (or the fixed-height equivalent) to clear this bar.
 

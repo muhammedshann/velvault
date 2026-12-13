@@ -5,7 +5,8 @@ import { Draggable } from "gsap/Draggable";
 import { useGSAP } from "@gsap/react";
 import { PRODUCTS } from "../../data/products.js";
 import { publicApi } from "../../lib/api.js";
-import { formatMoney, toDisplayProduct } from "../../lib/products.js";
+import { useStorefrontCurrency } from "../../context/StorefrontCurrencyContext.jsx";
+import { formatStorefrontPrice, toDisplayProduct } from "../../lib/products.js";
 
 gsap.registerPlugin(Draggable);
 
@@ -32,6 +33,7 @@ const FALLBACK_TILES = PRODUCTS.slice(0, 5).map((p) => ({
 }));
 
 function FileWindow({ tile, spot }) {
+  const displayCurrency = useStorefrontCurrency();
   return (
     <div
       className={`file-window pointer-events-auto absolute cursor-grab active:cursor-grabbing ${spot.pos}`}
@@ -67,7 +69,7 @@ function FileWindow({ tile, spot }) {
           {tile.price != null && (
             /* font-display, not font-mono — Space Mono has no ₹ glyph */
             <span className="absolute right-2 top-2 z-10 rounded-full bg-white/85 px-2 py-0.5 font-display text-[11px] font-bold shadow-soft backdrop-blur-sm">
-              {formatMoney(tile.price, tile.currency)}
+              {formatStorefrontPrice(tile, displayCurrency)}
             </span>
           )}
         </div>
@@ -97,6 +99,7 @@ export default function Hero() {
             slug: d.slug,
             format: d.format,
             price: d.price,
+            usdPrice: d.usdPrice,
             currency: d.currency,
             color: d.color,
             previewUrl: d.previewUrl,
@@ -228,7 +231,7 @@ export default function Hero() {
 
         <p className="hero-sub pointer-events-auto mt-4 max-w-md text-[15px] leading-relaxed text-ink/65 sm:mt-6 sm:text-lg">
           Images, footage, PDFs, samples and templates from independent creators. Pay once,
-          download instantly, keep forever.
+          download your files.
         </p>
 
         <form
@@ -281,7 +284,7 @@ export default function Hero() {
             // no ₹ here — these chips render in Space Mono, which lacks the glyph
             "Virus-scanned files",
             "Secure UPI checkout",
-            "Re-download forever",
+            "Guest checkout",
           ].map((fact) => (
             <span
               key={fact}

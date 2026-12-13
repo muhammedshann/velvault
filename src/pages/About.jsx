@@ -1,70 +1,51 @@
 import { Link } from "react-router-dom";
 
 const STEPS = [
-  {
-    n: "01",
-    title: "Browse the catalog",
-    body: "Explore images, video, PDFs, audio, and templates. Every product page shows a preview, what's inside, and the price in ₹.",
-  },
-  {
-    n: "02",
-    title: "Add to cart",
-    body: "Add anything you like. Your cart keeps everything in one currency so checkout stays simple.",
-  },
-  {
-    n: "03",
-    title: "Pay securely",
-    body: "Check out through Razorpay — card or UPI, over encrypted rails. We never see or store your card details.",
-  },
-  {
-    n: "04",
-    title: "Download instantly",
-    body: "The moment payment clears, your files land in your library. Re-download them anytime, forever.",
-  },
-];
-
-const TRUST = [
-  { title: "Instant delivery", body: "Files are ready to download the second your payment clears — no waiting." },
-  { title: "Virus-scanned", body: "Every uploaded file is automatically scanned before it can ever be sold." },
-  { title: "Yours forever", body: "Buy once and re-download from your library any time, including free updates." },
-  { title: "Private downloads", body: "Each download link is checked against your account and expires within minutes." },
+  { n: "01", title: "Choose a download", body: "Check the preview, file formats, price and any usage notes on the product page." },
+  { n: "02", title: "Choose Buy now or use your cart", body: "Buy a single product directly or collect several in your cart. Guests enter the email address where they want their receipt." },
+  { n: "03", title: "Review the total", body: "Choose an available payment method and check its currency before paying. Free downloads skip the payment step." },
+  { n: "04", title: "Save your files", body: "Download from the confirmation screen or the links in your receipt. Those links expire after seven days." },
 ];
 
 const POLICIES = [
   {
-    id: "refunds",
-    label: "Refund policy",
+    id: "refunds", label: "Cancellations, refunds and delivery problems",
     paras: [
-      "VELVAULT sells digital files that are delivered instantly, so purchases are generally final once a file has been downloaded and is working as described.",
-      "That said, we stand behind every file. If something you bought is broken, corrupted, or materially different from how it was described, tell us within 7 days of purchase and we'll repair the file or refund you in full — no arguments.",
-      "To request a refund, contact support with your order number and a short note on what went wrong. Refunds are returned to your original payment method through Razorpay.",
+      "These are digital downloads. Delivery starts when payment is confirmed. You can leave checkout before authorizing payment. Once a working file has been delivered as described, change-of-mind refunds are generally unavailable, subject to your rights under applicable law.",
+      "If a file is broken, missing or materially different from its description, contact us within seven days of purchase. We will repair the problem or refund the affected purchase in full. If you were charged twice or paid without receiving access, contact us so we can check the transaction. Please avoid paying a second time while a payment is pending.",
+      "Email support@velvault.com from your checkout address or use signed-in support. Include your order number, the product and what went wrong. Keep passwords, verification codes and card details private. Approved refunds go back through the original payment method. Your provider controls when the credit appears.",
+      "The seven-day store policy is additional to any cancellation rights, refund rights or remedies you have under applicable law. Those rights may extend beyond seven days.",
     ],
   },
   {
-    id: "licenses",
-    label: "License terms",
+    id: "licenses", label: "File licenses and source credits",
     paras: [
-      "Unless a product includes its own license file (which always takes precedence), every purchase comes with a standard commercial license: you may use the files in your own personal and commercial projects, for yourself or for clients.",
-      "You may not resell, redistribute, or share the original files as-is, sell them as your own product, or claim to be their author. In short: use them in your work freely — don't turn around and sell the raw files.",
-      "If you're unsure whether your use is covered, contact support before you buy and we'll clarify.",
+      "Check the product description, source credits and any license supplied with the file. Buying or collecting a download gives you access to that copy. Copyright stays with its owner unless it is expressly transferred.",
+      "For original VELVAULT files that carry no separate license, you may use them in personal and commercial projects, including finished work for clients. Separate permission is required to sell or distribute those original files on their own, share the source files with others or repackage them as a competing download.",
+      "Third-party works follow their own terms. Keep required notices and credits with the file. Public-domain status can vary by country. These store terms preserve permissions you already have under an open license or applicable copyright law.",
+      "For Project Gutenberg ebooks, consult the license inside the edition, particularly before redistribution or charging a fee. For NASA-sourced wallpapers, check the image-specific credits, any third-party rights and NASA’s media guidelines before promotional or commercial use. A source credit does not imply endorsement.",
+      "For a licensing question or a rights complaint, email support@velvault.com with the product link, the work concerned and the permission you need or the rights you represent.",
+    ],
+    sources: [["Project Gutenberg license", "https://www.gutenberg.org/policy/license"], ["NASA media guidelines", "https://www.nasa.gov/nasa-brand-center/images-and-media/"]],
+  },
+  {
+    id: "terms", label: "Terms and conditions",
+    paras: [
+      "These terms apply to free and paid orders placed with VELVAULT, including guest checkout. Review the product description, file format, usage terms and checkout total before placing your order. Provide an email address you control and use a payment method you are authorized to use.",
+      "Purchases are one-time digital orders. The storefront uses your approximate country or browser settings to display INR or USD. Some display prices are estimates. Checkout shows the actual total and currency for each available method, including Razorpay in INR and PayPal in USD. Your bank or payment provider may apply its own exchange rate or fees.",
+      "Once payment is confirmed, download from the confirmation page or use the seven-day links sent to your receipt email. Free orders follow the same delivery process without a charge. Anyone with a valid receipt link can use it, so keep it private. Save a backup of your downloads.",
+      "For library access, sign in with the verified email address used for the order. If you bought as a guest, you can create an account with that address and verify it. If a file is unavailable or you lose access to your receipt, contact support with your order details.",
+      "Use the store lawfully. Keep login and verification details private, respect file licenses and use only downloads you are authorized to access. The terms and product permissions offered with an earlier purchase continue to apply to that purchase. Mandatory consumer rights remain available.",
     ],
   },
   {
-    id: "terms",
-    label: "Terms of use",
+    id: "privacy", label: "Privacy policy",
     paras: [
-      "By creating an account and buying on VELVAULT, you agree to use the marketplace lawfully, to keep your login details secure, and not to attempt to bypass the download or payment systems.",
-      "All prices are shown and charged in Indian Rupees (₹). Payments are processed by Razorpay; a completed payment grants you ownership of the items in that order.",
-      "Files are automatically virus-scanned before sale, but you remain responsible for how you use downloaded files. We may update these terms as the marketplace grows — the current version always lives on this page.",
-    ],
-  },
-  {
-    id: "privacy",
-    label: "Privacy policy",
-    paras: [
-      "We collect only what we need to run your account and deliver your purchases: your email address, your name and optional profile photo, your purchase and download history, and any messages you send to support.",
-      "Payment details are handled entirely by Razorpay — we never see or store your card or UPI information. We don't sell your data to anyone.",
-      "Your downloads are private to your account and every download link expires quickly. If you'd like your account and personal data removed, contact support and we'll take care of it.",
+      "VELVAULT uses your checkout email, order contents, amount, currency, payment status and transaction references to deliver downloads, send receipts, resolve disputes and link purchases to an account after email verification. You can buy as a guest. For an account, we process your name, email, password hash, verification records and any profile photo you add. If you choose Google sign-in, we use the verified account details Google returns.",
+      "Razorpay or PayPal processes the payment details you enter with that provider. We receive transaction confirmations and may retain payment or webhook records containing payer details. Our hosting, storage and email providers process information needed to operate the store and deliver receipts and verification messages.",
+      "We record download times, requested files and IP addresses to check access and enforce download limits. The storefront can use a hosting-provided country estimate or your browser’s time zone and language to choose a display currency. Your browser stores sign-in tokens and theme preferences. Google Fonts receives a browser request to display the site’s typefaces.",
+      "If you contact support, we use your messages and order details to respond. If you post a review, the rating, text, dates and your account name are public. If your name is blank, the part of your email address before the @ sign appears instead.",
+      "We keep records as needed to provide library access, resolve payment or support issues, protect the service and meet recordkeeping obligations. To request access, correction or deletion, or to raise a privacy complaint, email support@velvault.com. We may ask you to verify control of the email address. Some transaction records may need to be retained even after an account is closed.",
     ],
   },
 ];
@@ -89,33 +70,12 @@ export default function About() {
         {/* Hero */}
         <Eyebrow>About VELVAULT</Eyebrow>
         <h1 className="display-tight mt-3 text-[clamp(2.6rem,8vw,5.5rem)] uppercase">
-          The market for everything download<span className="text-aurora">able.</span>
+          Digital files from VELVAULT.
         </h1>
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink/65">
-          VELVAULT is a digital marketplace for creative files — images, footage, PDFs, audio
-          samples, and templates. The idea is simple: pay once, download instantly, and keep what
-          you buy forever. No subscriptions, no fine print, no waiting.
+          Browse wallpapers, ebooks and other digital files. You can download a single product as a
+          guest or use a verified account to keep your purchases together in a library.
         </p>
-
-        {/* Mission */}
-        <div className="mt-14 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl bg-white p-7 shadow-desk">
-            <h2 className="font-display text-xl font-bold">What we believe</h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink/65">
-              Good work deserves good tools. We keep the buying experience honest and fast — clear
-              previews, one secure checkout, and files that are yours the moment you pay. No tricks
-              to keep you subscribed, ever.
-            </p>
-          </div>
-          <div className="rounded-2xl bg-white p-7 shadow-desk">
-            <h2 className="font-display text-xl font-bold">How we keep it safe</h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink/65">
-              Every file on the store is automatically scanned for viruses before it can be sold,
-              payments run through Razorpay's encrypted checkout, and each download link is tied to
-              your account and expires quickly — so what you buy stays yours alone.
-            </p>
-          </div>
-        </div>
 
         {/* How to buy */}
         <section id="how-to-buy" className="mt-20 scroll-mt-20">
@@ -142,28 +102,9 @@ export default function About() {
           </Link>
         </section>
 
-        {/* Why buy */}
-        <section className="mt-20">
-          <Eyebrow>Why VELVAULT</Eyebrow>
-          <h2 className="display-tight mt-3 text-[clamp(2rem,5vw,3.4rem)] uppercase">
-            Built to be trusted.
-          </h2>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {TRUST.map((t) => (
-              <div key={t.title} className="rounded-2xl bg-white p-6 shadow-soft">
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-mint/50 text-sm font-bold text-ink">
-                  ✓
-                </span>
-                <h3 className="mt-3 font-display text-base font-bold">{t.title}</h3>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-ink/60">{t.body}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
         {/* Policies */}
         <section className="mt-20">
-          <Eyebrow>The fine print, in plain words</Eyebrow>
+          <Eyebrow>Updated 13 December 2026</Eyebrow>
           <h2 className="display-tight mt-3 text-[clamp(2rem,5vw,3.4rem)] uppercase">
             Policies.
           </h2>
@@ -177,6 +118,9 @@ export default function About() {
                     <p key={i} className="text-sm leading-relaxed text-ink/65">
                       {para}
                     </p>
+                  ))}
+                  {p.sources?.map(([label, url]) => (
+                    <a key={url} href={url} className="mr-4 inline-block text-sm text-cobalt underline">{label}</a>
                   ))}
                 </div>
               </div>
@@ -193,7 +137,7 @@ export default function About() {
             We're here to help.
           </h2>
           <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/75">
-            Reach the team any time — we reply within 24 hours, every day.
+            Email us about an order, your data or a file license. Guests can contact us by email.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link

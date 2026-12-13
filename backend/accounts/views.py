@@ -1,6 +1,8 @@
 """The account actions the frontend calls: register, verify, login, logout, reset, me, google."""
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core import signing
+from django.db import IntegrityError, transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
@@ -14,6 +16,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from .emails import send_code_email
 from .models import EmailCode
 from .serializers import (
+    VERIFICATION_LOGIN_SALT,
     EmailSerializer,
     EmailTokenObtainPairSerializer,
     PasswordResetConfirmSerializer,
@@ -45,7 +48,7 @@ def _latest_usable_code(user, purpose):
 
 
 class RegisterView(generics.CreateAPIView):
-    """Create a new (unverified) account and send a verification code."""
+    """Start or resume email verification for a signup."""
 
     permission_classes = [AllowAny]
     serializer_class = RegisterSerializer
@@ -53,15 +56,38 @@ class RegisterView(generics.CreateAPIView):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = serializer.save()
-        _, plain_code = EmailCode.issue(user, EmailCode.PURPOSE_VERIFY)
+        email = serializer.validated_data["email"]
+        with transaction.atomic():
+            matches = User.objects.select_for_update().filter(email__iexact=email)
+            user = matches.order_by("-is_verified", "pk").first()
+            created = False
+            if user is None:
+                try:
+                    with transaction.atomic():
+                        user = serializer.save()
+                    created = True
+                except IntegrityError:
+                    # A concurrent signup may have created the normalized email.
+                    user = matches.filter(email=email).first()
+                    if user is None:
+                        raise
+            if user.is_verified or not user.is_active:
+                return Response(
+                    {"email": ["An account with this email already exists."]},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            _, plain_code = EmailCode.issue(user, EmailCode.PURPOSE_VERIFY)
         send_code_email(user, plain_code, EmailCode.PURPOSE_VERIFY)
         return Response(
             {
-                "detail": "Account created. Check your email for a verification code.",
+                "detail": (
+                    "Account created. Check your email for a verification code."
+                    if created
+                    else "Your email is awaiting verification. Enter the new code we sent."
+                ),
                 "email": user.email,
             },
-            status=status.HTTP_201_CREATED,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
 
 
@@ -70,6 +96,7 @@ class VerifyEmailView(APIView):
 
     permission_classes = [AllowAny]
 
+    @transaction.atomic
     def post(self, request):
         serializer = VerifyEmailSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -77,7 +104,7 @@ class VerifyEmailView(APIView):
         code = serializer.validated_data["code"]
 
         try:
-            user = User.objects.get(email__iexact=email)
+            user = User.objects.select_for_update().get(email__iexact=email)
         except User.DoesNotExist:
             return Response({"detail": "Invalid or expired code."}, status=400)
 
@@ -90,6 +117,20 @@ class VerifyEmailView(APIView):
 
         user.is_verified = True
         user.save(update_fields=["is_verified"])
+        from payments.ownership import claim_guest_orders
+        claim_guest_orders(user)
+        login_challenge = serializer.validated_data.get("login_challenge")
+        if login_challenge and user.is_active:
+            try:
+                proof = signing.loads(
+                    login_challenge,
+                    salt=VERIFICATION_LOGIN_SALT,
+                    max_age=EmailCode.LIFETIME_MINUTES * 60,
+                )
+            except signing.BadSignature:
+                proof = None
+            if proof == [user.pk, user.get_session_auth_hash()]:
+                return Response({"detail": "Email verified.", **_tokens_for(user)})
         return Response({"detail": "Email verified. You can now log in."})
 
 
@@ -102,13 +143,14 @@ class ResendVerificationView(APIView):
         serializer = EmailSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data["email"]
-        try:
-            user = User.objects.get(email__iexact=email)
-            if not user.is_verified:
+        with transaction.atomic():
+            user = User.objects.select_for_update().filter(email__iexact=email).first()
+            if user and user.is_active and not user.is_verified:
                 _, plain_code = EmailCode.issue(user, EmailCode.PURPOSE_VERIFY)
-                send_code_email(user, plain_code, EmailCode.PURPOSE_VERIFY)
-        except User.DoesNotExist:
-            pass
+            else:
+                plain_code = None
+        if plain_code:
+            send_code_email(user, plain_code, EmailCode.PURPOSE_VERIFY)
         return Response(
             {"detail": "If that account exists and is unverified, a new code was sent."}
         )

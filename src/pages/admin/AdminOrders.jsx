@@ -70,7 +70,8 @@ export default function AdminOrders() {
 
       {stats && (
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          <Stat label="Revenue" value={formatMoney(stats.revenue, "INR")} />
+          <Stat label="Revenue (INR)" value={formatMoney(stats.revenue, "INR")} />
+          <Stat label="Revenue (USD)" value={formatMoney(stats.revenue_usd, "USD")} />
           <Stat label="Total orders" value={stats.total} />
           <Stat label="Paid" value={stats.paid} />
           <Stat label="Pending" value={stats.pending} />

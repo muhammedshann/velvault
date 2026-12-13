@@ -1,8 +1,5 @@
-import { useRef, useState } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { API_BASE } from "../lib/api.js";
@@ -35,28 +32,7 @@ export default function Navbar() {
   const { items, open } = useCart();
   const { isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const barRef = useRef(null);
-  const pctRef = useRef(null);
-  const rootRef = useRef(null);
   const [query, setQuery] = useState("");
-
-  useGSAP(
-    () => {
-      // Page-wide "download meter": scroll progress rendered as a loading bar
-      const st = ScrollTrigger.create({
-        start: 0,
-        end: "max",
-        onUpdate: (self) => {
-          const pct = Math.round(self.progress * 100);
-          if (barRef.current) barRef.current.style.width = `${pct}%`;
-          if (pctRef.current) pctRef.current.textContent = `${String(pct).padStart(3, "0")}%`;
-        },
-      });
-      return () => st.kill();
-    },
-    { dependencies: [pathname], scope: rootRef }
-  );
 
   const submitSearch = (e) => {
     e.preventDefault();
@@ -71,7 +47,7 @@ export default function Navbar() {
     }`;
 
   return (
-    <header ref={rootRef} className="fixed inset-x-0 top-0 z-50">
+    <header className="fixed inset-x-0 top-0 z-50">
       <div className="border-b border-ink/5 bg-white/70 shadow-[0_1px_24px_rgba(13,14,28,0.05)] backdrop-blur-xl">
         <nav className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:gap-4 sm:px-6">
           <Link to="/" className="font-mono text-sm font-bold tracking-tight text-ink">
@@ -108,11 +84,6 @@ export default function Navbar() {
               className="w-44 rounded-full bg-white px-3.5 py-1.5 font-mono text-[11px] text-ink shadow-soft outline-none transition-all placeholder:text-ink/35 focus:w-56 focus:ring-2 focus:ring-cobalt/25"
             />
           </form>
-
-          {/* Scroll meter is a desktop nicety — it just crowds a phone header */}
-          <span ref={pctRef} className="hidden font-mono text-[11px] text-ink/30 md:block" aria-hidden="true">
-            000%
-          </span>
 
           <ThemeToggle className="ml-auto md:ml-0" />
 
@@ -155,12 +126,6 @@ export default function Navbar() {
             </NavLink>
           )}
         </nav>
-        <div className="h-[2px] w-full bg-ink/5">
-          <div
-            ref={barRef}
-            className="h-full w-0 bg-cobalt transition-[width] duration-150 ease-out"
-          />
-        </div>
       </div>
     </header>
   );
